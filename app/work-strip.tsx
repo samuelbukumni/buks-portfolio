@@ -10,7 +10,10 @@ const projects = [
 export default function WorkStrip() {
   const [paused, setPaused] = useState(false);
   return <div className={styles.strip} data-paused={paused}>
-    <div className={styles.label}><span>On my workbench</span></div>
+    <div className={styles.label}>
+      <span>On my workbench</span>
+      <a href="#build-log" className={styles.wrappedEntry}>2026 Wrapped · Build Log</a>
+    </div>
     <button type="button" className={styles.window} onClick={() => setPaused(current => !current)} aria-label="Pause project cards" aria-pressed={paused}><span className={styles.track}>
       {[0, 1].map(copy => <span className={styles.group} key={copy} aria-hidden={copy === 1 ? true : undefined}>{projects.map(project => <span className={styles.tile} key={project.name}><span><strong>{project.name}</strong><small>{project.detail}</small></span></span>)}</span>)}
     </span></button>
