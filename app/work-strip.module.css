@@ -14,4 +14,5 @@
 
 .skill { background:#dce1cb; color:#3d4c33; }.tile { border-radius:8px; padding:1rem; }.label { margin-bottom:1rem; }
 
-.tile { border-radius:3px; box-shadow:0 3px 0 var(--hero-ground); }.mark { border-radius:3px; }.label { font-size:.875rem; }
+.tile { border-radius:3px; box-shadow:0 3px 0 var(--hero-ground); }.mark { border-radius:3px; }.label { font-size:.875rem; flex-wrap:wrap; gap:.5rem 1rem; }
+.wrappedEntry { display:inline-flex; align-items:center; min-height:44px; border-bottom:1px solid currentColor; color:var(--ink); font-size:.875rem; font-weight:550; }
