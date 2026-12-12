@@ -6,17 +6,19 @@ const dir = (children: Record<string, Node> = {}): DirNode => ({ type: "dir", ch
 export const HOME = "/home/buks/portfolio";
 export function createFilesystem(): DirNode {
   return dir({ home: dir({ buks: dir({ portfolio: dir({
-    "now.txt": file("Building The Middleman. Learning cloud engineering and Linux. Beginning to explore AI evaluation and safety."),
+    "now.txt": file("Building The Middleman (browse-only prep & payout-hold verification), studying AWS Cloud Practitioner & AI evaluation, and updating 2026 Wrapped."),
+    ".clue": file("You checked hidden files (`ls -a`). Nice.\nTry clicking my portrait at the top of the page — or inspect the old-photograph frames inside 2026 Wrapped."),
     "about.txt": file("Samuel Oguntona (Buks Samuel) is an Information Systems student at Obafemi Awolowo University, Ile-Ife. He builds software and investigates how it works."),
     "skills.txt": file("Technologies I work with: Next.js, TypeScript, Supabase, Python, Git, Linux Mint. Cloud fundamentals and AI evaluation are current learning areas."),
     "education.txt": file("Information Systems at Obafemi Awolowo University, Ile-Ife. HP LIFE courses: AI for Beginners, Customer Experience (CX), Effective Presentations, Business Email."),
-    "experience.txt": file("Building The Middleman: interface, accounts, database, payments, and deployment. In development. Also exploring independent software experiments; see projects/."),
+    "experience.txt": file("Building The Middleman: interface, accounts, database, payments, and deployment. In development. Shipped Unhook for Meta Global AI Developer Hackathon; see projects/."),
     "contact.txt": file("samuelbukumni@gmail.com\nGitHub: https://github.com/samuelbukumni\nLinkedIn: https://www.linkedin.com/in/oguntona-samuel/\nX: https://x.com/bukssamuel25\nTikTok: https://www.tiktok.com/@bukssamuel"),
     "resume.txt": file("Download the public résumé: /resume/Samuel-Oguntona-Resume-Public.pdf"),
     projects: dir({
-      "middleman.md": file("The Middleman: a digital-product marketplace for Nigerian buyers and creators, with escrow around ready-made digital products. Next.js, TypeScript, Supabase, Vercel. In development. https://www.themiddleman.com.ng"),
+      "middleman.md": file("The Middleman: Nigeria-first digital-product marketplace with optional creator customization. Next.js, TypeScript, Supabase, Vercel. In development (purchases paused pending payout-hold verification). https://www.themiddleman.com.ng"),
+      "unhook.md": file("Unhook: AI subscription & free-trial tracker built solo for the Meta Global AI Developer Hackathon using Meta Model API (muse-spark-1.3), Next.js, TypeScript, and localStorage. Shipped. https://github.com/samuelbukumni/unhook"),
       "skillprint.md": file("SkillPrint: a concept for adaptive learner assessment and a suggested course starting point. Not a released product."),
-      "samuel.md": file("S.A.M.U.E.L.: a Python personal-assistant experiment with local tools, cloud models, and permission before actions."),
+      "samuel.md": file("S.A.M.U.E.L.: offline-first Python & PyQt6 voice assistant with Vosk, Piper TTS, Wikipedia study notes, and psutil on 4GB RAM. https://github.com/samuelbukumni/samuel-assistant"),
       "synapse.md": file("SYNAPSE: a multi-model discussion experiment exploring independent answers, critique and revision without forced consensus."),
     }),
   }) }) }) });
@@ -110,7 +112,7 @@ register("projects", "projects", "projects", "List portfolio projects and their 
 register("socials", "socials", "socials", "Show public social profiles.", s => read(s,`${HOME}/contact.txt`).split("\n").slice(1).join("\n"));
 register("cloud", "cloud", "cloud", "Describe current cloud learning.", () => "Currently learning compute, identity, deployment, observability and how infrastructure fits together.");
 register("linux", "linux", "linux", "Describe Linux interest.", () => "Processes, services, permissions and networking. The terminal is where I like to follow the clues.");
-const fun: Record<string,string> = { coffee:"Brewing... ☕\nCoffee ready. The bug is still there, but we can discuss it calmly.", matrix:"01001000 01100101 01101100 01101100 01101111\nJust a simulation; no red pill required.", fortune:"A useful error message is a small kindness to your future self.", joke:"Why did the developer open a terminal? To find some closure.", sl:"You typed sl. Imagine a tiny train passing through the terminal. Choo choo.", hack:"Access granted to... the help menu. Try help.", secret:"You found it. There is no secret production server behind this page." };
+const fun: Record<string,string> = { coffee:"Brewing... ☕\nCoffee ready. The bug is still there, but we can discuss it calmly.", matrix:"01001000 01100101 01101100 01101100 01101111\nJust a simulation; no red pill required.", fortune:"A useful error message is a small kindness to your future self.", joke:"Why did the developer open a terminal? To find some closure.", sl:"You typed sl. Imagine a tiny train passing through the terminal. Choo choo.", hack:"Access granted to... the help menu. Try help.", secret:"You found it. Try `ls -a` and `cat .clue` — or click my portrait at the top of the page." };
 for (const [name,message] of Object.entries(fun)) register(name,name,name,"A small terminal Easter egg.",() => message);
 register("sudo", "sudo hire samuel", "sudo hire samuel", "Ask for a very specific kind of elevated access.", (_s,a) => a.join(" ").toLowerCase() === "hire samuel" ? "Permission granted. Send a message to samuelbukumni@gmail.com — the real decision is yours." : "sudo: no elevated privileges in a browser. Try sudo hire samuel.");
 register("cowsay", "cowsay <message>", "cowsay hello", "A small ASCII cow for your text.", (_s,a) => { const message=a.join(" ").slice(0,120) || "moo"; return ` ${"_".repeat(message.length+2)}\n< ${message} >\n ${"-".repeat(message.length+2)}\n        \\   ^__^\n         \\  (oo)\\_______\n            (__)\\       )\\/\\\n                ||----w |\n                ||     ||`; });

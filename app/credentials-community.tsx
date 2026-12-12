@@ -4,40 +4,37 @@ const entries = [
   {
     label: "University",
     title: "Information Systems at OAU",
-    detail:
-      "Obafemi Awolowo University, Ile-Ife. Studying how technology fits into the way people and organisations work.",
+    detail: "Obafemi Awolowo University, Ile-Ife — studying how systems and people fit together.",
   },
   {
-    label: "Completed",
-    title: "HP LIFE courses",
+    label: "2026 Events",
+    title: "Hackathons, summits & cohorts",
     detail:
-      "AI for Beginners, Customer Experience (CX), Effective Presentations, and Business Email.",
+      "Meta Global AI Developer Hackathon (solo), Venture Built Club, MLH Global Hack Week: Agents, and 2026 ACAI Summit.",
   },
   {
-    label: "Community",
-    title: "Learning with other people",
+    label: "Communities",
+    title: "AWS Student Builders, TESSA & ACJ",
     detail:
-      "Global Hack Week: Agents (MLH), Build with AI, TESSA, and the Association of Campus Journalists at OAU.",
+      "Active in AWS Student Builder Group OAU, TESSA, and the Association of Campus Journalists at OAU.",
   },
   {
-    label: "Now",
-    title: "Cloud, Linux, and AI evaluation",
+    label: "Training",
+    title: "Cloud, Linux & HP LIFE",
     detail:
-      "Working through cloud fundamentals and Linux practice alongside my projects. Beginning to learn how AI behaviour can be evaluated.",
+      "AWS Cloud Practitioner Essentials (in progress), HP LIFE courses, Digital Training Academy Scholarship (2026), and AI evaluation study.",
   },
 ];
 
 export default function CredentialsCommunity() {
   return (
-    <section
-      className={styles.section}
-      id="learning"
-      aria-labelledby="learning-title"
-    >
+    <section className={styles.section} id="learning" aria-labelledby="learning-title">
       <div className={styles.intro}>
         <p className="section-index">Learning &amp; community</p>
-        <h2 id="learning-title"><span className="colour-sweep">What I’ve learned so far.</span></h2>
-        <p>University, courses, and learning with other people.</p>
+        <h2 id="learning-title">
+          <span className="colour-sweep">Where I’ve been learning.</span>
+        </h2>
+        <p>Campus, cohorts, cloud training, and builder communities across 2026.</p>
       </div>
       <ol className={styles.timeline}>
         {entries.map((entry) => (

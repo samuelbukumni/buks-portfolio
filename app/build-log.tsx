@@ -1,19 +1,32 @@
 "use client";
 
-import Image from "next/image";
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+} from "react";
 import {
   ENGINEERING_LESSONS,
   EXPLORATION_ITEMS,
   MONTH_PULSES,
-  ORBIT_STACK,
   TIMELINE_ENTRIES,
   VERIFIED_STATS,
   WRAPPED_CHAPTERS,
   type BuildCategory,
   type ExplorationItem,
+  type TimelineEntry,
 } from "./build-log-data";
+import { BuildLogDial } from "./build-log-dial";
 import { ArchitectureDiagram } from "./build-log-diagrams";
+import {
+  SignaturePhotoGallery,
+  SignaturePhotoLightbox,
+  type FramedPhoto,
+} from "./build-log-photo";
 import styles from "./build-log.module.css";
 
 const FILTER_OPTIONS: BuildCategory[] = [
@@ -69,21 +82,76 @@ function AnimatedCount({
   return <>{display}</>;
 }
 
+function CardVisualStage({
+  entry,
+  index,
+  onOpenPhoto,
+  reducedMotion,
+}: {
+  entry: TimelineEntry;
+  index: number;
+  onOpenPhoto: (photo: FramedPhoto) => void;
+  reducedMotion: boolean;
+}) {
+  if (entry.photos?.length) {
+    return (
+      <div className={styles.stagePhotos}>
+        <SignaturePhotoGallery
+          photos={entry.photos}
+          onOpenPhoto={onOpenPhoto}
+          reducedMotion={reducedMotion}
+        />
+      </div>
+    );
+  }
+
+  if (entry.diagram) {
+    return (
+      <div className={styles.stageDiagram}>
+        <ArchitectureDiagram kind={entry.diagram} />
+      </div>
+    );
+  }
+
+  const numberLabel = String(index + 1).padStart(2, "0");
+  return (
+    <div className={styles.stageCover} data-status={entry.status} aria-hidden="true">
+      <div className={styles.stageCoverTop}>
+        <span className={styles.stageCoverDate}>{entry.displayDate}</span>
+        <span className={styles.stageCoverIndex}>#{numberLabel}</span>
+      </div>
+      <div className={styles.stageCoverMain}>
+        <span className={styles.stageCoverWatermark}>{numberLabel}</span>
+        <p className={styles.stageCoverHeadline}>{entry.title}</p>
+      </div>
+      <div className={styles.stageCoverFoot}>
+        <span>{entry.stack.slice(0, 3).join(" · ")}</span>
+      </div>
+    </div>
+  );
+}
+
 export default function BuildLog() {
   const sectionRef = useRef<HTMLElement>(null);
   const openingRef = useRef<HTMLDivElement>(null);
   const reviewRef = useRef<HTMLDivElement>(null);
+  const deckRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<Array<HTMLElement | null>>([]);
   const timelineShellRef = useRef<HTMLDivElement>(null);
 
   const [activeChapter, setActiveChapter] = useState<string>(WRAPPED_CHAPTERS[0].id);
+  const [dockVisible, setDockVisible] = useState(false);
   const [selectedMonthId, setSelectedMonthId] = useState<string>(MONTH_PULSES[2].id);
   const [statusFilter, setStatusFilter] = useState<BuildCategory>("All");
   const [sortOrder, setSortOrder] = useState<"chronological" | "latest">("chronological");
+  const [viewMode, setViewMode] = useState<"deck" | "list">("deck");
+  const [activeCardIndex, setActiveCardIndex] = useState(0);
+  const [expandedCards, setExpandedCards] = useState<Record<string, boolean>>({});
   const [explorationFilter, setExplorationFilter] = useState<ExplorationKindFilter>("All");
-  const [orbitPaused, setOrbitPaused] = useState(false);
-  const [orbitVisible, setOrbitVisible] = useState(true);
+  const [dialVisible, setDialVisible] = useState(true);
   const [statsActive, setStatsActive] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [activePhoto, setActivePhoto] = useState<FramedPhoto | null>(null);
 
   const activeMonth = useMemo(
     () => MONTH_PULSES.find((m) => m.id === selectedMonthId) ?? MONTH_PULSES[0],
@@ -106,6 +174,79 @@ export default function BuildLog() {
     return EXPLORATION_ITEMS.filter((item) => item.kind === explorationFilter);
   }, [explorationFilter]);
 
+  const activeChapterIdx = useMemo(
+    () => Math.max(0, WRAPPED_CHAPTERS.findIndex((c) => c.id === activeChapter)),
+    [activeChapter],
+  );
+
+  const scrollToChapter = useCallback(
+    (chapterId: string) => {
+      const target = document.getElementById(chapterId);
+      if (!target) return;
+      target.scrollIntoView({
+        behavior: reducedMotion ? "auto" : "smooth",
+        block: "start",
+      });
+    },
+    [reducedMotion],
+  );
+
+  const scrollToCard = useCallback(
+    (index: number) => {
+      const bounded = Math.max(0, Math.min(filteredTimeline.length - 1, index));
+      setActiveCardIndex(bounded);
+      const card = cardRefs.current[bounded];
+      if (!card || !deckRef.current) return;
+      const deck = deckRef.current;
+      const left =
+        card.offsetLeft - Math.max(0, (deck.clientWidth - card.clientWidth) / 2);
+      deck.scrollTo({
+        left: Math.max(0, left),
+        behavior: reducedMotion ? "auto" : "smooth",
+      });
+    },
+    [filteredTimeline.length, reducedMotion],
+  );
+
+  const handleDeckScroll = useCallback(() => {
+    const deck = deckRef.current;
+    if (!deck) return;
+    const center = deck.scrollLeft + deck.clientWidth / 2;
+    let closestIndex = 0;
+    let closestDistance = Number.POSITIVE_INFINITY;
+    cardRefs.current.forEach((card, idx) => {
+      if (!card || idx >= filteredTimeline.length) return;
+      const cardCenter = card.offsetLeft + card.clientWidth / 2;
+      const distance = Math.abs(cardCenter - center);
+      if (distance < closestDistance) {
+        closestDistance = distance;
+        closestIndex = idx;
+      }
+    });
+    setActiveCardIndex(closestIndex);
+  }, [filteredTimeline.length]);
+
+  const handleDeckKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      scrollToCard(activeCardIndex + 1);
+    } else if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      scrollToCard(activeCardIndex - 1);
+    }
+  };
+
+  const toggleExpandCard = (id: string) => {
+    setExpandedCards((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  useEffect(() => {
+    setActiveCardIndex(0);
+    if (deckRef.current) {
+      deckRef.current.scrollTo({ left: 0, behavior: "auto" });
+    }
+  }, [statusFilter, sortOrder]);
+
   useEffect(() => {
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     const syncMotion = () => setReducedMotion(motionQuery.matches);
@@ -114,7 +255,7 @@ export default function BuildLog() {
     return () => motionQuery.removeEventListener("change", syncMotion);
   }, []);
 
-  // Scroll progress across #build-log and the Chapter 02 timeline spine.
+  // Scroll progress across #build-log, dock visibility, and list-view timeline spine.
   useEffect(() => {
     let frameId: number | null = null;
 
@@ -126,6 +267,9 @@ export default function BuildLog() {
         const scrollable = Math.max(1, root.offsetHeight - window.innerHeight * 0.65);
         const passed = Math.min(scrollable, Math.max(0, -rect.top + window.innerHeight * 0.25));
         root.style.setProperty("--wrapped-progress", (passed / scrollable).toFixed(4));
+
+        const inWrapped = rect.top < window.innerHeight * 0.55 && rect.bottom > window.innerHeight * 0.35;
+        setDockVisible(inWrapped);
       }
 
       const shell = timelineShellRef.current;
@@ -151,9 +295,9 @@ export default function BuildLog() {
       window.removeEventListener("resize", onScroll);
       if (frameId !== null) window.cancelAnimationFrame(frameId);
     };
-  }, [filteredTimeline.length]);
+  }, [filteredTimeline.length, viewMode]);
 
-  // Track active chapter, orbit offscreen pause, and Chapter 01 count-up trigger.
+  // Track active chapter, dial offscreen pause, and Chapter 01 count-up trigger.
   useEffect(() => {
     if (!("IntersectionObserver" in window)) {
       setStatsActive(true);
@@ -169,7 +313,7 @@ export default function BuildLog() {
           setActiveChapter(visible[0].target.id);
         }
       },
-      { rootMargin: "-25% 0px -55% 0px", threshold: [0.1, 0.4, 0.7] },
+      { rootMargin: "-22% 0px -52% 0px", threshold: [0.1, 0.35, 0.65] },
     );
 
     WRAPPED_CHAPTERS.forEach((chapter) => {
@@ -177,11 +321,11 @@ export default function BuildLog() {
       if (el) chapterObserver.observe(el);
     });
 
-    const orbitObserver = new IntersectionObserver(
-      ([entry]) => setOrbitVisible(Boolean(entry?.isIntersecting)),
+    const dialObserver = new IntersectionObserver(
+      ([entry]) => setDialVisible(Boolean(entry?.isIntersecting)),
       { threshold: 0.05 },
     );
-    if (openingRef.current) orbitObserver.observe(openingRef.current);
+    if (openingRef.current) dialObserver.observe(openingRef.current);
 
     const statsObserver = new IntersectionObserver(
       ([entry]) => {
@@ -196,12 +340,12 @@ export default function BuildLog() {
 
     return () => {
       chapterObserver.disconnect();
-      orbitObserver.disconnect();
+      dialObserver.disconnect();
       statsObserver.disconnect();
     };
   }, []);
 
-  // Progressive card reveal inside #build-log (keeps content visible if reduced motion or no IO).
+  // Progressive reveal for below-the-fold elements inside #build-log.
   useEffect(() => {
     const root = sectionRef.current;
     if (!root || reducedMotion || !("IntersectionObserver" in window)) return;
@@ -232,9 +376,7 @@ export default function BuildLog() {
       observer.disconnect();
       nodes.forEach((node) => node.setAttribute("data-wrapped-reveal", "visible"));
     };
-  }, [filteredTimeline.length, filteredExplorations.length, reducedMotion]);
-
-  const effectiveOrbitPaused = orbitPaused || !orbitVisible || reducedMotion;
+  }, [filteredTimeline.length, filteredExplorations.length, reducedMotion, viewMode]);
 
   return (
     <section
@@ -243,29 +385,9 @@ export default function BuildLog() {
       className={styles.wrapped}
       aria-labelledby="build-log-title"
     >
-      {/* Sticky Chapter & Scroll Progress Bar */}
-      <div className={styles.chapterBar}>
-        <div className={styles.chapterInner}>
-          <span className={styles.wrappedMark}>
-            <span className={styles.wrappedYear}>2026</span>
-            <span>Wrapped · Build Log</span>
-          </span>
-          <nav className={styles.chapterNav} aria-label="2026 Wrapped chapters">
-            {WRAPPED_CHAPTERS.map((chapter) => (
-              <a
-                key={chapter.id}
-                href={`#${chapter.id}`}
-                className={styles.chapterLink}
-                data-active={activeChapter === chapter.id}
-              >
-                {chapter.short}
-              </a>
-            ))}
-          </nav>
-        </div>
-        <div className={styles.progressTrack} aria-hidden="true">
-          <div className={styles.progressFill} />
-        </div>
+      {/* Razor-thin sticky progress hairline */}
+      <div className={styles.topProgressBar} aria-hidden="true">
+        <div className={styles.progressFill} />
       </div>
 
       {/* Opening: 2026: The Year of Building */}
@@ -281,57 +403,27 @@ export default function BuildLog() {
               Not everything shipped. Everything taught me something.
             </p>
             <p className={styles.openingSub}>
-              From marketplace audits and isolated databases to a solo AI hackathon build, an
-              offline Linux voice assistant, and cloud fundamentals—here is the honest story of
-              what changed across 2026.
+              An honest record of 2026—audits, prototypes, hackathons, and cloud practice.
             </p>
             <div className={styles.openingActions}>
-              <a href="#wrapped-review" className={styles.openingCta}>
+              <button
+                type="button"
+                className={styles.openingCta}
+                onClick={() => scrollToChapter("wrapped-review")}
+              >
                 Unwrap 2026
-              </a>
-              <a href="#wrapped-built" className={styles.openingGhost}>
-                Jump to timeline
-              </a>
+              </button>
+              <button
+                type="button"
+                className={styles.openingGhost}
+                onClick={() => scrollToChapter("wrapped-built")}
+              >
+                Explore the 2026 deck
+              </button>
             </div>
           </div>
 
-          <div className={styles.orbitStage}>
-            <div className={styles.orbitRing}>
-              <div className={styles.orbitCore}>
-                <strong>bukssamuel</strong>
-                <span>2026 · build log</span>
-              </div>
-              <ul
-                className={styles.orbitNodes}
-                data-paused={effectiveOrbitPaused}
-                aria-label="Technologies used across 2026"
-              >
-                {ORBIT_STACK.map((tool, index) => (
-                  <li
-                    key={tool}
-                    className={styles.orbitNode}
-                    style={
-                      {
-                        "--idx": index,
-                        "--total": ORBIT_STACK.length,
-                      } as CSSProperties
-                    }
-                  >
-                    {tool}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            {!reducedMotion ? (
-              <button
-                type="button"
-                className={styles.orbitToggle}
-                onClick={() => setOrbitPaused((current) => !current)}
-              >
-                {orbitPaused ? "Resume orbit" : "Pause orbit"}
-              </button>
-            ) : null}
-          </div>
+          <BuildLogDial visible={dialVisible} reducedMotion={reducedMotion} />
         </div>
       </div>
 
@@ -402,9 +494,19 @@ export default function BuildLog() {
             </div>
           </div>
         </div>
+
+        <div className={styles.chapterNextRow}>
+          <button
+            type="button"
+            className={styles.nextChapterBtn}
+            onClick={() => scrollToChapter("wrapped-built")}
+          >
+            Next: Chapter 02 · What I Built ↓
+          </button>
+        </div>
       </div>
 
-      {/* Chapter 02: What I Built */}
+      {/* Chapter 02: What I Built — Tactile Horizontal Deck + Optional Full List */}
       <div id="wrapped-built" className={styles.chapter}>
         <header className={styles.chapterHeader}>
           <div>
@@ -412,8 +514,8 @@ export default function BuildLog() {
             <h2>What I Built.</h2>
           </div>
           <p className={styles.chapterLead}>
-            A chronological record combining the original portfolio build notes with verified 2026
-            shipping milestones, audits, and prototypes.
+            Glide through the 2026 build deck card by card, or switch to the full vertical
+            timeline. All four original portfolio build-log notes are preserved inside.
           </p>
         </header>
 
@@ -431,103 +533,284 @@ export default function BuildLog() {
               </button>
             ))}
           </div>
-          <button
-            type="button"
-            className={styles.sortBtn}
-            onClick={() =>
-              setSortOrder((prev) => (prev === "chronological" ? "latest" : "chronological"))
-            }
-          >
-            Order: {sortOrder === "chronological" ? "May → Dec" : "Dec → May"}
-          </button>
+
+          <div className={styles.utilityControls}>
+            <div className={styles.viewToggle} role="group" aria-label="Timeline layout mode">
+              <button
+                type="button"
+                className={styles.viewToggleBtn}
+                aria-pressed={viewMode === "deck"}
+                onClick={() => setViewMode("deck")}
+              >
+                Story deck
+              </button>
+              <button
+                type="button"
+                className={styles.viewToggleBtn}
+                aria-pressed={viewMode === "list"}
+                onClick={() => setViewMode("list")}
+              >
+                Full list
+              </button>
+            </div>
+
+            <button
+              type="button"
+              className={styles.sortBtn}
+              onClick={() =>
+                setSortOrder((prev) => (prev === "chronological" ? "latest" : "chronological"))
+              }
+            >
+              {sortOrder === "chronological" ? "May → Dec" : "Dec → May"}
+            </button>
+          </div>
         </div>
 
-        <div ref={timelineShellRef} className={styles.timelineShell}>
-          <div className={styles.timelineRail} aria-hidden="true">
-            <div className={styles.timelineRailFill} />
-          </div>
+        {viewMode === "deck" ? (
+          <div className={styles.deckRegion}>
+            <div className={styles.deckToolbar}>
+              <span className={styles.deckCounter}>
+                <strong>{String(activeCardIndex + 1).padStart(2, "0")}</strong> /{" "}
+                {String(filteredTimeline.length).padStart(2, "0")} ·{" "}
+                {filteredTimeline[activeCardIndex]?.displayDate}
+              </span>
+              <div className={styles.deckArrows}>
+                <button
+                  type="button"
+                  className={styles.deckArrowBtn}
+                  onClick={() => scrollToCard(activeCardIndex - 1)}
+                  disabled={activeCardIndex === 0}
+                  aria-label="Previous milestone card"
+                >
+                  ← Prev
+                </button>
+                <button
+                  type="button"
+                  className={styles.deckArrowBtn}
+                  onClick={() => scrollToCard(activeCardIndex + 1)}
+                  disabled={activeCardIndex >= filteredTimeline.length - 1}
+                  aria-label="Next milestone card"
+                >
+                  Next →
+                </button>
+              </div>
+            </div>
 
-          <ol className={styles.timelineList}>
-            {filteredTimeline.map((entry, idx) => (
-              <li
-                key={entry.id}
-                className={styles.timelineItem}
-                data-status={entry.status}
-                data-wrapped-reveal="visible"
-                style={{ "--stagger": Math.min(idx, 5) } as CSSProperties}
-              >
-                <span className={styles.timelineDot} aria-hidden="true" />
-                <article className={styles.entryCard}>
-                  <div className={styles.entryMeta}>
-                    <time className={styles.entryDate} dateTime={entry.date}>
-                      {entry.displayDate}
-                    </time>
-                    <div className={styles.statusRow}>
-                      {entry.preservedOriginal ? (
-                        <span className={styles.preservedTag}>Original log</span>
+            <div
+              ref={deckRef}
+              className={styles.deckTrack}
+              tabIndex={0}
+              role="region"
+              aria-label="2026 project story deck. Use left and right arrow keys to browse."
+              onScroll={handleDeckScroll}
+              onKeyDown={handleDeckKeyDown}
+            >
+              {filteredTimeline.map((entry, idx) => {
+                const isActive = idx === activeCardIndex;
+                const isExpanded = Boolean(expandedCards[entry.id]);
+                return (
+                  <article
+                    key={entry.id}
+                    ref={(el) => {
+                      cardRefs.current[idx] = el;
+                    }}
+                    className={styles.storyCard}
+                    data-active={isActive}
+                    onClick={() => {
+                      if (!isActive) scrollToCard(idx);
+                    }}
+                  >
+                    <CardVisualStage
+                      entry={entry}
+                      index={idx}
+                      onOpenPhoto={setActivePhoto}
+                      reducedMotion={reducedMotion}
+                    />
+
+                    <div className={styles.storyBody}>
+                      <div className={styles.entryMeta}>
+                        <time className={styles.entryDate} dateTime={entry.date}>
+                          {entry.displayDate}
+                        </time>
+                        <div className={styles.statusRow}>
+                          {entry.preservedOriginal ? (
+                            <span className={styles.preservedTag}>Original log</span>
+                          ) : null}
+                          <span className={styles.statusBadge} data-status={entry.status}>
+                            {entry.status}
+                          </span>
+                        </div>
+                      </div>
+
+                      <h3 className={styles.entryTitle}>{entry.title}</h3>
+                      <p className={styles.entrySummary}>{entry.summary}</p>
+
+                      <button
+                        type="button"
+                        className={styles.notesToggle}
+                        aria-expanded={isExpanded}
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          toggleExpandCard(entry.id);
+                        }}
+                      >
+                        {isExpanded ? "Hide build notes" : "Read contribution & takeaway"}
+                      </button>
+
+                      {isExpanded ? (
+                        <div className={styles.notesDrawer}>
+                          <p className={styles.entryContribution}>
+                            <strong>Contribution:</strong> {entry.contribution}
+                          </p>
+                          {entry.lesson ? (
+                            <p className={styles.entryLesson}>
+                              <strong>Key takeaway:</strong> {entry.lesson}
+                            </p>
+                          ) : null}
+                        </div>
                       ) : null}
-                      <span className={styles.statusBadge} data-status={entry.status}>
-                        {entry.status}
-                      </span>
+
+                      <div className={styles.entryFooter}>
+                        <ul className={styles.stackList} aria-label="Technologies">
+                          {entry.stack.map((tech) => (
+                            <li key={tech}>{tech}</li>
+                          ))}
+                        </ul>
+                        {entry.links?.length ? (
+                          <div className={styles.entryLinks}>
+                            {entry.links.map((link) => (
+                              <a
+                                key={link.href}
+                                href={link.href}
+                                target="_blank"
+                                rel="noreferrer"
+                                onClick={(event) => event.stopPropagation()}
+                              >
+                                {link.label}
+                              </a>
+                            ))}
+                          </div>
+                        ) : null}
+                      </div>
                     </div>
-                  </div>
+                  </article>
+                );
+              })}
+            </div>
 
-                  <h3 className={styles.entryTitle}>{entry.title}</h3>
-                  <p className={styles.entrySummary}>{entry.summary}</p>
-                  <p className={styles.entryContribution}>
-                    <strong>Contribution:</strong> {entry.contribution}
-                  </p>
+            {/* Interactive Date Scrubber Strip */}
+            <div className={styles.scrubber} role="tablist" aria-label="Jump to milestone">
+              {filteredTimeline.map((entry, idx) => (
+                <button
+                  key={entry.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={idx === activeCardIndex}
+                  data-active={idx === activeCardIndex}
+                  className={styles.scrubberTick}
+                  onClick={() => scrollToCard(idx)}
+                >
+                  <span className={styles.scrubberDot} data-status={entry.status} />
+                  <span className={styles.scrubberDate}>{entry.displayDate}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div ref={timelineShellRef} className={styles.timelineShell}>
+            <div className={styles.timelineRail} aria-hidden="true">
+              <div className={styles.timelineRailFill} />
+            </div>
 
-                  {entry.lesson ? (
-                    <p className={styles.entryLesson}>
-                      <strong>Key takeaway:</strong> {entry.lesson}
+            <ol className={styles.timelineList}>
+              {filteredTimeline.map((entry, idx) => (
+                <li
+                  key={entry.id}
+                  className={styles.timelineItem}
+                  data-status={entry.status}
+                  data-wrapped-reveal="visible"
+                  style={{ "--stagger": Math.min(idx, 5) } as CSSProperties}
+                >
+                  <span className={styles.timelineDot} aria-hidden="true" />
+                  <article className={styles.entryCard}>
+                    <div className={styles.entryMeta}>
+                      <time className={styles.entryDate} dateTime={entry.date}>
+                        {entry.displayDate}
+                      </time>
+                      <div className={styles.statusRow}>
+                        {entry.preservedOriginal ? (
+                          <span className={styles.preservedTag}>Original log</span>
+                        ) : null}
+                        <span className={styles.statusBadge} data-status={entry.status}>
+                          {entry.status}
+                        </span>
+                      </div>
+                    </div>
+
+                    <h3 className={styles.entryTitle}>{entry.title}</h3>
+                    <p className={styles.entrySummary}>{entry.summary}</p>
+                    <p className={styles.entryContribution}>
+                      <strong>Contribution:</strong> {entry.contribution}
                     </p>
-                  ) : null}
 
-                  {entry.image ? (
-                    <figure className={styles.mediaPlate}>
-                      <Image
-                        src={entry.image.src}
-                        alt={entry.image.alt}
-                        width={entry.image.width}
-                        height={entry.image.height}
-                        sizes="(max-width: 720px) 90vw, 640px"
-                      />
-                      <figcaption>{entry.image.caption}</figcaption>
-                    </figure>
-                  ) : null}
+                    {entry.lesson ? (
+                      <p className={styles.entryLesson}>
+                        <strong>Key takeaway:</strong> {entry.lesson}
+                      </p>
+                    ) : null}
 
-                  {entry.diagram ? <ArchitectureDiagram kind={entry.diagram} /> : null}
-
-                  <div className={styles.entryFooter}>
-                    <ul className={styles.stackList} aria-label="Technologies">
-                      {entry.stack.map((tech) => (
-                        <li key={tech}>{tech}</li>
-                      ))}
-                    </ul>
-                    {entry.links?.length ? (
-                      <div className={styles.entryLinks}>
-                        {entry.links.map((link) => (
-                          <a
-                            key={link.href}
-                            href={link.href}
-                            target="_blank"
-                            rel="noreferrer"
-                          >
-                            {link.label}
-                          </a>
-                        ))}
+                    {entry.photos?.length ? (
+                      <div className={styles.listPhotos}>
+                        <SignaturePhotoGallery
+                          photos={entry.photos}
+                          onOpenPhoto={setActivePhoto}
+                          reducedMotion={reducedMotion}
+                        />
                       </div>
                     ) : null}
-                  </div>
-                </article>
-              </li>
-            ))}
-          </ol>
+
+                    {entry.diagram ? <ArchitectureDiagram kind={entry.diagram} /> : null}
+
+                    <div className={styles.entryFooter}>
+                      <ul className={styles.stackList} aria-label="Technologies">
+                        {entry.stack.map((tech) => (
+                          <li key={tech}>{tech}</li>
+                        ))}
+                      </ul>
+                      {entry.links?.length ? (
+                        <div className={styles.entryLinks}>
+                          {entry.links.map((link) => (
+                            <a
+                              key={link.href}
+                              href={link.href}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              {link.label}
+                            </a>
+                          ))}
+                        </div>
+                      ) : null}
+                    </div>
+                  </article>
+                </li>
+              ))}
+            </ol>
+          </div>
+        )}
+
+        <div className={styles.chapterNextRow}>
+          <button
+            type="button"
+            className={styles.nextChapterBtn}
+            onClick={() => scrollToChapter("wrapped-explored")}
+          >
+            Next: Chapter 03 · What I Explored ↓
+          </button>
         </div>
       </div>
 
-      {/* Chapter 03: What I Explored */}
+      {/* Chapter 03: What I Explored (Asymmetric Bento Grid) */}
       <div id="wrapped-explored" className={styles.exploredBand}>
         <div className={styles.exploredInner}>
           <header className={styles.chapterHeader}>
@@ -576,6 +859,15 @@ export default function BuildLog() {
                   </div>
                   <h3>{item.title}</h3>
                   <p>{item.summary}</p>
+                  {item.photos?.length ? (
+                    <div className={styles.exploredPhotos}>
+                      <SignaturePhotoGallery
+                        photos={item.photos}
+                        onOpenPhoto={setActivePhoto}
+                        reducedMotion={reducedMotion}
+                      />
+                    </div>
+                  ) : null}
                   {item.diagram ? <ArchitectureDiagram kind={item.diagram} /> : null}
                 </div>
 
@@ -588,6 +880,16 @@ export default function BuildLog() {
                 </div>
               </article>
             ))}
+          </div>
+
+          <div className={styles.chapterNextRow}>
+            <button
+              type="button"
+              className={styles.nextChapterBtn}
+              onClick={() => scrollToChapter("wrapped-learned")}
+            >
+              Next: Chapter 04 · What I Learned ↓
+            </button>
           </div>
         </div>
       </div>
@@ -655,6 +957,49 @@ export default function BuildLog() {
           </aside>
         </div>
       </div>
+
+      {/* Floating Bottom Chapter Dock (Effortless chapter gliding while inside 2026 Wrapped) */}
+      <div className={styles.floatingDock} data-visible={dockVisible}>
+        <div className={styles.dockPill}>
+          <button
+            type="button"
+            className={styles.dockStep}
+            aria-label="Previous chapter"
+            disabled={activeChapterIdx === 0}
+            onClick={() => scrollToChapter(WRAPPED_CHAPTERS[activeChapterIdx - 1].id)}
+          >
+            ↑
+          </button>
+
+          <nav className={styles.dockNav} aria-label="2026 Wrapped chapter navigation">
+            {WRAPPED_CHAPTERS.map((chapter) => (
+              <button
+                key={chapter.id}
+                type="button"
+                className={styles.dockItem}
+                data-active={activeChapter === chapter.id}
+                onClick={() => scrollToChapter(chapter.id)}
+              >
+                {chapter.short}
+              </button>
+            ))}
+          </nav>
+
+          <button
+            type="button"
+            className={styles.dockStep}
+            aria-label="Next chapter"
+            disabled={activeChapterIdx >= WRAPPED_CHAPTERS.length - 1}
+            onClick={() => scrollToChapter(WRAPPED_CHAPTERS[activeChapterIdx + 1].id)}
+          >
+            ↓
+          </button>
+        </div>
+      </div>
+      <SignaturePhotoLightbox
+        photo={activePhoto}
+        onClose={() => setActivePhoto(null)}
+      />
     </section>
   );
 }

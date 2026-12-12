@@ -3,9 +3,10 @@ import { useState } from "react";
 import styles from "./work-strip.module.css";
 const projects = [
   { mark: "M", name: "The Middleman", detail: "Digital marketplace · In development", tone: "market" },
-  { mark: "sp", name: "SkillPrint", detail: "Adaptive learning · Concept", tone: "skill" },
-  { mark: "S_", name: "S.A.M.U.E.L.", detail: "A personal assistant in progress.", tone: "assistant" },
+  { mark: "U", name: "Unhook", detail: "AI subscription tracker · Shipped", tone: "skill" },
+  { mark: "S_", name: "S.A.M.U.E.L.", detail: "Offline Linux assistant · Experiment", tone: "assistant" },
   { mark: "◌", name: "SYNAPSE", detail: "Model discussions · Experiment", tone: "models" },
+  { mark: "sp", name: "SkillPrint", detail: "Adaptive learning · Concept", tone: "skill" },
 ];
 export default function WorkStrip() {
   const [paused, setPaused] = useState(false);

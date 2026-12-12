@@ -1,6 +1,130 @@
-.cursor { position:fixed; top:0; left:0; z-index:1000; width:0; height:0; pointer-events:none; opacity:0; color:#fff; mix-blend-mode:difference; }
-.cursor[data-visible="true"] { opacity:1; }
-.symbol { position:absolute; width:18px; height:17px; transform:translate(-50%,-50%); transition:transform .16s ease; overflow:visible; }
-.cursor[data-hover="true"] .symbol { transform:translate(-50%,-50%) scale(1.15); }
-.cursor[data-pressed="true"] .symbol { transform:translate(-50%,-50%) scale(.9); }
-@media (hover:none), (pointer:coarse) { .cursor { display:none; } }
+.cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform;
+}
+
+.cursor[data-visible="true"] {
+  opacity: 1;
+}
+
+.dot {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f4f4ec;
+  box-shadow: 0 0 0 1px #181a17cc;
+  transform: translate(-50%, -50%);
+  transition: transform 140ms ease, background-color 140ms ease, opacity 140ms ease;
+}
+
+.ring {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1.4px solid #f4f4ec99;
+  box-shadow: 0 0 0 1px #181a1755;
+  transform: translate(-50%, -50%);
+  transition:
+    width 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    height 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-radius 200ms ease,
+    border-color 180ms ease,
+    background-color 180ms ease,
+    transform 160ms ease;
+}
+
+.clue {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-family: monospace;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #181a17;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+
+/* Interactive links & buttons */
+.cursor[data-mode="interactive"] .ring {
+  width: 36px;
+  height: 36px;
+  border-color: #68ee86;
+  background: #68ee8618;
+}
+
+.cursor[data-mode="interactive"] .dot {
+  background: #68ee86;
+  transform: translate(-50%, -50%) scale(0.85);
+}
+
+/* Archival photo viewfinder mode */
+.cursor[data-mode="photo"] .ring {
+  width: 44px;
+  height: 36px;
+  border-radius: 4px;
+  border-color: #e8c78c;
+  background: #181a1738;
+}
+
+.cursor[data-mode="photo"] .dot {
+  opacity: 0;
+}
+
+.cursor[data-mode="photo"] .clue {
+  opacity: 1;
+  color: #f4f4ec;
+}
+
+.cursor[data-mode="photo"] .clue::after {
+  content: "+";
+  font-size: 0.9rem;
+}
+
+/* Mystery / Easter egg signifier mode */
+.cursor[data-mode="secret"] .ring {
+  width: 42px;
+  height: 42px;
+  border-color: #68ee86;
+  background: #68ee86;
+}
+
+.cursor[data-mode="secret"] .dot {
+  opacity: 0;
+}
+
+.cursor[data-mode="secret"] .clue {
+  opacity: 1;
+}
+
+.cursor[data-mode="secret"] .clue::after {
+  content: "?";
+  font-size: 0.95rem;
+}
+
+.cursor[data-pressed="true"] .ring {
+  transform: translate(-50%, -50%) scale(0.86);
+}
+
+@media (hover: none), (pointer: coarse) {
+  .cursor {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring,
+  .dot,
+  .clue {
+    transition: none;
+  }
+}

@@ -1,3 +1,5 @@
+import type { FramedPhoto } from "./build-log-photo";
+
 export type BuildStatus =
   | "SHIPPED / COMPLETED"
   | "IN PROGRESS"
@@ -35,6 +37,7 @@ export interface TimelineEntry {
   stack: string[];
   preservedOriginal?: boolean;
   diagram?: "middleman" | "unhook" | "samuel" | "portfolio";
+  photos?: FramedPhoto[];
   image?: {
     src: string;
     alt: string;
@@ -54,6 +57,7 @@ export interface ExplorationItem {
   summary: string;
   focus: string[];
   diagram?: "synapse" | "cloud";
+  photos?: FramedPhoto[];
   link?: { label: string; href: string };
 }
 
@@ -74,16 +78,72 @@ export const WRAPPED_CHAPTERS = [
   { id: "wrapped-closing", short: "Next", title: "Still Building" },
 ] as const;
 
-export const ORBIT_STACK = [
-  "Next.js",
-  "TypeScript",
-  "Python",
-  "Supabase",
-  "Linux Mint",
-  "Cloudflare",
-  "AWS Study",
-  "Meta API",
-] as const;
+export interface OrbitTool {
+  name: string;
+  icon: string;
+  ring: "outer" | "inner";
+  role: string;
+  yearNote: string;
+}
+
+export const ORBIT_TOOLS: OrbitTool[] = [
+  {
+    name: "Next.js",
+    icon: "/icons/nextjs.ico",
+    ring: "outer",
+    role: "Web Architecture",
+    yearNote: "The Middleman, Unhook & bukssamuel.dev",
+  },
+  {
+    name: "TypeScript",
+    icon: "/icons/typescript.png",
+    ring: "outer",
+    role: "Typed Systems",
+    yearNote: "App logic, API routes & virtual shell engine",
+  },
+  {
+    name: "Supabase",
+    icon: "/icons/supabase.ico",
+    ring: "outer",
+    role: "Postgres & RLS",
+    yearNote: "Safe seller views, auth & isolated preview DB",
+  },
+  {
+    name: "Python",
+    icon: "/icons/python.ico",
+    ring: "outer",
+    role: "Local AI & Tools",
+    yearNote: "S.A.M.U.E.L. PyQt6 HUD & Project SYNAPSE",
+  },
+  {
+    name: "Linux Mint",
+    icon: "/icons/linux-mint.ico",
+    ring: "outer",
+    role: "Daily Environment",
+    yearNote: "4GB Latitude workflow & Muse Code CLI",
+  },
+  {
+    name: "Git",
+    icon: "/icons/git.ico",
+    ring: "inner",
+    role: "Version Control",
+    yearNote: "Branch audits, PR workflows & public repos",
+  },
+  {
+    name: "Claude",
+    icon: "/icons/claude.svg",
+    ring: "inner",
+    role: "AI Companion",
+    yearNote: "Code review, architecture critique & debugging",
+  },
+  {
+    name: "Gemini",
+    icon: "/icons/gemini.png",
+    ring: "inner",
+    role: "AI Companion",
+    yearNote: "Exploration, research & multi-model testing",
+  },
+];
 
 export const VERIFIED_STATS: WrappedStat[] = [
   {
@@ -164,13 +224,16 @@ export const TIMELINE_ENTRIES: TimelineEntry[] = [
     contribution:
       "Defined the buyer-protection thesis, early domain setup, and foundational operating policies before building out the full marketplace app.",
     stack: ["Next.js", "TypeScript", "Cloudflare", "Product Docs"],
-    image: {
-      src: "/images/middleman-waitlist.jpg",
-      alt: "The Middleman public waitlist page, captured in October 2026",
-      caption: "The public waitlist · Captured October 2026",
-      width: 1348,
-      height: 926,
-    },
+    photos: [
+      {
+        src: "/images/middleman-waitlist.jpg",
+        alt: "The Middleman public waitlist page, captured in October 2026",
+        cursiveNote: "Where The Middleman first went public — waitlist live.",
+        stamp: "OCT 2026 · WAITLIST",
+        objectPosition: "50% 0%",
+        priority: "primary",
+      },
+    ],
     links: [{ label: "themiddleman.com.ng", href: "https://www.themiddleman.com.ng" }],
   },
   {
@@ -349,6 +412,24 @@ export const TIMELINE_ENTRIES: TimelineEntry[] = [
     contribution:
       "Translated months of technical architecture and trust-boundary work into a clear, human problem statement.",
     stack: ["Pitching", "Product Strategy", "Customer Discovery"],
+    photos: [
+      {
+        src: "/images/venture-built-solo.jpg",
+        alt: "Samuel Oguntona standing in front of the Venture Built Club banner",
+        cursiveNote: "Pitching The Middleman at Venture Built Club — built from a real lesson.",
+        stamp: "DEC 2026 · SOLO",
+        objectPosition: "50% 18%",
+        priority: "primary",
+      },
+      {
+        src: "/images/venture-built-group.jpg",
+        alt: "Samuel Oguntona with the Venture Built Club cohort",
+        cursiveNote: "With the Venture Built Club cohort — building Africa's next founders.",
+        stamp: "DEC 2026 · COHORT",
+        objectPosition: "50% 42%",
+        priority: "secondary",
+      },
+    ],
   },
 ];
 
@@ -404,6 +485,34 @@ export const EXPLORATION_ITEMS: ExplorationItem[] = [
     summary:
       "Investigating model reliability, permission boundaries before assistant actions, Row Level Security in PostgreSQL, and where humans must stay involved.",
     focus: ["Permission Gates", "Supabase RLS", "Evaluation"],
+  },
+  {
+    id: "aws-oau-hangout",
+    title: "AWS Student Builder Group OAU — December Hangout",
+    period: "Dec 2026",
+    status: "LEARNING / PARTICIPATION",
+    kind: "Community & Events",
+    summary:
+      "Attended the AWS Student Builder Group December campus hangout at Obafemi Awolowo University, connecting with fellow student builders.",
+    focus: ["AWS Student Builders", "OAU Campus", "Community"],
+    photos: [
+      {
+        src: "/images/aws-oau-hangout-1.jpg",
+        alt: "AWS Student Builder Group OAU December campus hangout",
+        cursiveNote: "AWS Student Builder Group December hangout on OAU campus.",
+        stamp: "DEC 2026 · OAU",
+        objectPosition: "50% 35%",
+        priority: "primary",
+      },
+      {
+        src: "/images/aws-oau-hangout-2.jpg",
+        alt: "Student builders at the AWS Student Builder Group OAU December hangout",
+        cursiveNote: "Good conversations with fellow student cloud builders.",
+        stamp: "DEC 2026 · COMMUNITY",
+        objectPosition: "50% 35%",
+        priority: "secondary",
+      },
+    ],
   },
   {
     id: "mlh-acai-community",
