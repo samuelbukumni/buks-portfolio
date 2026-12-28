@@ -17,9 +17,9 @@ export default function HomepageNarrative() {
       <section className={styles.story} id="story" aria-labelledby="story-title">
         <div>
           <p className="section-index">A little background</p>
-          <h2 id="story-title">
-            Behind<br />
-            <span>the work.</span>
+          <h2 id="story-title" className={styles.storyMeet}>
+            <span className={styles.meetLeft}>Behind</span>
+            <span className={styles.meetRight}>the work.</span>
           </h2>
           <a className="text-link" href="/resume/Samuel-Oguntona-Resume-Public.pdf" download>
             Download my résumé (PDF)

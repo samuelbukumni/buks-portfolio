@@ -25,3 +25,14 @@
 @media(max-width:700px) { .inner { min-height:0; grid-template-columns:1fr; gap:1.6rem; padding:1.75rem var(--gutter) 1.6rem; }.hello { font-size:.95rem; margin-bottom:.65rem; }.copy h1 { font-size:clamp(2.5rem,11.5vw,3.8rem); margin-bottom:1rem; }.support { max-width:48ch; font-size:.98rem; }.portraitWrap { width:100%; }.portraitBtn { width:min(78%,300px); }.bench { padding-top:1rem; } }
 
 .aiCompanion { color:#d2d2c7; font-size:1rem; line-height:1.65; max-width:43ch; margin:1rem 0 0; }
+.heroLine { display:block; will-change:transform; }
+.heroLineSecond { color:#e4e5d9; }
+.letterMask { display:inline-block; overflow:hidden; vertical-align:bottom; padding-bottom:.04em; }
+.letterRise { display:inline-block; }
+@media (prefers-reduced-motion:no-preference) {
+  .letterRise { animation:letterSlideUp .78s cubic-bezier(.19,1,.22,1) both; animation-delay:calc(var(--char-idx,0) * 32ms); }
+}
+@keyframes letterSlideUp {
+  from { transform:translateY(108%); opacity:0; }
+  to { transform:translateY(0); opacity:1; }
+}

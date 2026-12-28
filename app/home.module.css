@@ -11,3 +11,13 @@
 .toolIcon { display:grid; place-items:center; flex-shrink:0; width:28px; height:28px; padding:4px; border-radius:5px; background:#f4f2ea; }
 .toolIcon img { display:block; width:20px; height:20px; object-fit:contain; }
 .storyCopy .aiNote { font-size:.875rem; line-height:1.6; margin:1rem 0 0; max-width:55ch; }
+.scrubWord { transition:opacity 180ms linear; }
+.storyMeet { overflow:hidden; }
+.meetLeft,.meetRight { display:block; transition:transform .85s cubic-bezier(.19,1,.22,1), opacity .7s ease; }
+@media (prefers-reduced-motion:no-preference) {
+  .story > div[data-reveal="waiting"] .meetLeft { opacity:0; transform:translateX(-56px); }
+  .story > div[data-reveal="waiting"] .meetRight { opacity:0; transform:translateX(56px); }
+  .story > div[data-reveal="visible"] .meetLeft,
+  .story > div[data-reveal="visible"] .meetRight { opacity:1; transform:translateX(0); }
+}
+@media (prefers-reduced-motion:reduce) { .scrubWord { opacity:1 !important; transition:none; } .meetLeft,.meetRight { transform:none; opacity:1; transition:none; } }

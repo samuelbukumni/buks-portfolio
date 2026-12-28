@@ -1210,6 +1210,63 @@
   margin: 0 0 0.6rem;
 }
 
+.highlightBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.72rem;
+  margin: 0 0 0.7rem;
+  border-radius: 999px;
+  background: #dce8df;
+  color: #20412f;
+  font-family: monospace;
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.evidenceTableWrap {
+  margin: 0.85rem 0 1rem;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #181a17;
+  color: #e6e8dc;
+}
+
+.evidenceTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.evidenceTable th,
+.evidenceTable td {
+  padding: 0.55rem 0.75rem;
+  border-bottom: 1px solid #2e332b;
+  vertical-align: top;
+}
+
+.evidenceTable th {
+  font-family: monospace;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #68ee86;
+  background: #111310;
+}
+
+.evidenceTable tr:last-child td {
+  border-bottom: 0;
+}
+
+.evidenceTable code {
+  font-family: monospace;
+  font-size: 0.74rem;
+  color: #d6dfd2;
+  word-break: break-word;
+}
+
 .entrySummary {
   color: var(--ink);
   font-size: 0.98rem;
@@ -2104,4 +2161,297 @@
   font-size: 0.76rem;
   color: #68ee86;
   white-space: nowrap;
+}
+
+/* Ember-Orange Standalone Credential & Community Event Cards */
+.exploredCard[data-ember="true"] {
+  background: linear-gradient(170deg, #161715 0%, #0d0e0d 100%);
+  border: 1px solid #2e302c;
+  border-top: 2px solid #e9531c;
+  color: #f4f2ea;
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.28);
+}
+
+.exploredCard[data-ember="true"] .exploredKind {
+  color: #d6c8bf;
+  font-family: monospace;
+  font-size: 0.75rem;
+}
+
+.exploredCard[data-ember="true"] h3 {
+  color: #f7f4ec;
+}
+
+.exploredCard[data-ember="true"] p {
+  color: #c2c1b9;
+}
+
+.exploredCard[data-ember="true"] .statusBadge {
+  background: #e9531c24;
+  border: 1px solid #e9531c80;
+  color: #ff9c75;
+}
+
+.exploredCard[data-ember="true"] .entryFooter {
+  border-top-color: #2b2d29;
+}
+
+.exploredCard[data-ember="true"] .stackList li {
+  background: #1d1f1c;
+  border-color: #e9531c66;
+  color: #f6e7df;
+}
+
+.exploredLocation {
+  font-family: monospace;
+  font-size: 0.76rem;
+  color: #f08b65 !important;
+  margin: -0.15rem 0 0.55rem !important;
+}
+
+.certMeta {
+  margin: 0.9rem 0 0;
+  padding: 0.75rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid #2f312d;
+  background: #121311;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.certMeta div {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 0.5rem 0.75rem;
+  align-items: baseline;
+}
+
+.certMeta dt {
+  font-family: monospace;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #f08b65;
+}
+
+.certMeta dd {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.4;
+  color: #f0ede4;
+}
+
+.certMediaBlock {
+  margin-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.certPreviewBtn {
+  display: block;
+  width: 100%;
+  padding: 0.35rem;
+  border-radius: 10px;
+  border: 1px solid #e9531c66;
+  background: #f4f2ea;
+  overflow: hidden;
+  cursor: zoom-in;
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms ease;
+}
+
+.certPreviewBtn:hover {
+  border-color: #e9531c;
+  transform: translateY(-2px);
+}
+
+.certPreviewBtn:focus-visible {
+  outline: 2px solid #e9531c;
+  outline-offset: 4px;
+}
+
+.certPreviewBtn img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+
+.certActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.certPrimaryBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0.45rem 1.05rem;
+  border: 0;
+  border-radius: 999px;
+  background: #e9531c;
+  color: #ffffff;
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 180ms ease, transform 180ms ease;
+}
+
+.certPrimaryBtn:hover {
+  background: #cf4613;
+  text-decoration: none;
+  transform: translateY(-1px);
+}
+
+.certPrimaryBtn:focus-visible {
+  outline: 2px solid #f4f2ea;
+  outline-offset: 3px;
+}
+
+.certSecondaryLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0.42rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid #494b45;
+  background: transparent;
+  color: #f4f2ea;
+  font-size: 0.84rem;
+  font-weight: 550;
+  text-decoration: none;
+  transition: border-color 180ms ease, color 180ms ease;
+}
+
+.certSecondaryLink:hover {
+  border-color: #e9531c;
+  color: #ff9c75;
+  text-decoration: none;
+}
+
+/* Certificate Modal */
+.certModalBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  background: #0a0b0ae6;
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 3vw, 2rem);
+  cursor: zoom-out;
+  animation: lightboxFade 200ms ease both;
+}
+
+.certModalFrame {
+  position: relative;
+  width: min(94vw, 920px);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(0.85rem, 2vw, 1.35rem);
+  border-radius: 18px;
+  border: 1px solid #e9531c66;
+  background: #141513;
+  color: #f4f2ea;
+  cursor: default;
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.75);
+  animation: lightboxPop 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.certModalTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.1rem 0.25rem 0.75rem;
+}
+
+.certModalStamp {
+  font-family: monospace;
+  font-size: 0.76rem;
+  color: #f08b65;
+}
+
+.certModalClose {
+  min-height: 36px;
+  padding: 0.25rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid #444640;
+  background: #20221e;
+  color: #f4f2ea;
+  font-size: 0.82rem;
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+
+.certModalClose:hover {
+  border-color: #e9531c;
+  background: #2b2926;
+}
+
+.certModalClose:focus-visible {
+  outline: 2px solid #e9531c;
+  outline-offset: 3px;
+}
+
+.certModalImageWrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #f4f2ea;
+  border: 1px solid #e9531c55;
+  padding: 0.35rem;
+}
+
+.certModalImageWrap img {
+  display: block;
+  width: 100%;
+  max-height: 66vh;
+  object-fit: contain;
+}
+
+.certModalFooter {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.85rem 1.5rem;
+  padding: 0.9rem 0.25rem 0.1rem;
+}
+
+.certModalTitle {
+  font-family: var(--font-display), sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #f4f2ea;
+  margin: 0 0 0.2rem;
+}
+
+.certModalSub {
+  font-size: 0.82rem;
+  color: #b7b9ae;
+  margin: 0;
+}
+
+@media (max-width: 520px) {
+  .certMeta div {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .certPreviewBtn,
+  .certPrimaryBtn,
+  .certModalFrame,
+  .certModalBackdrop {
+    transition: none !important;
+    animation: none !important;
+  }
 }

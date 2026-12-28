@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import {
   useCallback,
   useEffect,
@@ -152,6 +153,16 @@ export default function BuildLog() {
   const [statsActive, setStatsActive] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [activePhoto, setActivePhoto] = useState<FramedPhoto | null>(null);
+  const [activeCertificate, setActiveCertificate] = useState<ExplorationItem | null>(null);
+
+  useEffect(() => {
+    if (!activeCertificate) return;
+    const onKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Escape") setActiveCertificate(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [activeCertificate]);
 
   const activeMonth = useMemo(
     () => MONTH_PULSES.find((m) => m.id === selectedMonthId) ?? MONTH_PULSES[0],
@@ -643,7 +654,32 @@ export default function BuildLog() {
                       </div>
 
                       <h3 className={styles.entryTitle}>{entry.title}</h3>
+                      {entry.highlightBadge ? (
+                        <p className={styles.highlightBadge}>{entry.highlightBadge}</p>
+                      ) : null}
                       <p className={styles.entrySummary}>{entry.summary}</p>
+                      {entry.evidenceTable?.length ? (
+                        <div className={styles.evidenceTableWrap}>
+                          <table className={styles.evidenceTable}>
+                            <thead>
+                              <tr>
+                                <th>Layer</th>
+                                <th>Command / Artifact</th>
+                                <th>Verdict</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {entry.evidenceTable.map((row) => (
+                                <tr key={row.layer}>
+                                  <td>{row.layer}</td>
+                                  <td><code>{row.artifact}</code></td>
+                                  <td>{row.verdict}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      ) : null}
 
                       <button
                         type="button"
@@ -748,7 +784,32 @@ export default function BuildLog() {
                     </div>
 
                     <h3 className={styles.entryTitle}>{entry.title}</h3>
+                    {entry.highlightBadge ? (
+                      <p className={styles.highlightBadge}>{entry.highlightBadge}</p>
+                    ) : null}
                     <p className={styles.entrySummary}>{entry.summary}</p>
+                    {entry.evidenceTable?.length ? (
+                      <div className={styles.evidenceTableWrap}>
+                        <table className={styles.evidenceTable}>
+                          <thead>
+                            <tr>
+                              <th>Layer</th>
+                              <th>Command / Artifact</th>
+                              <th>Verdict</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {entry.evidenceTable.map((row) => (
+                              <tr key={row.layer}>
+                                <td>{row.layer}</td>
+                                <td><code>{row.artifact}</code></td>
+                                <td>{row.verdict}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    ) : null}
                     <p className={styles.entryContribution}>
                       <strong>Contribution:</strong> {entry.contribution}
                     </p>
@@ -845,6 +906,7 @@ export default function BuildLog() {
               <article
                 key={item.id}
                 className={styles.exploredCard}
+                data-ember={item.emberTheme ? "true" : undefined}
                 data-wrapped-reveal="visible"
                 style={{ "--stagger": Math.min(idx, 4) } as CSSProperties}
               >
@@ -858,7 +920,45 @@ export default function BuildLog() {
                     </span>
                   </div>
                   <h3>{item.title}</h3>
+                  {item.location ? (
+                    <p className={styles.exploredLocation}>{item.location}</p>
+                  ) : null}
                   <p>{item.summary}</p>
+                  {item.certificatePreview && item.certificatePdf ? (
+                    <div className={styles.certMediaBlock}>
+                      <button
+                        type="button"
+                        className={styles.certPreviewBtn}
+                        onClick={() => setActiveCertificate(item)}
+                        aria-label={`View full certificate: ${item.title}`}
+                      >
+                        <Image
+                          src={item.certificatePreview}
+                          alt="Builders Jam Hackathon 2026 Certificate of Participation for Samuel Oguntona"
+                          width={1200}
+                          height={850}
+                          unoptimized
+                        />
+                      </button>
+                      <div className={styles.certActions}>
+                        <button
+                          type="button"
+                          className={styles.certPrimaryBtn}
+                          onClick={() => setActiveCertificate(item)}
+                        >
+                          View Certificate
+                        </button>
+                        <a
+                          href={item.certificatePdf}
+                          target="_blank"
+                          rel="noreferrer"
+                          className={styles.certSecondaryLink}
+                        >
+                          Open PDF ↗
+                        </a>
+                      </div>
+                    </div>
+                  ) : null}
                   {item.photos?.length ? (
                     <div className={styles.exploredPhotos}>
                       <SignaturePhotoGallery
@@ -1000,6 +1100,62 @@ export default function BuildLog() {
         photo={activePhoto}
         onClose={() => setActivePhoto(null)}
       />
+      {activeCertificate && activeCertificate.certificatePreview && activeCertificate.certificatePdf ? (
+        <div
+          className={styles.certModalBackdrop}
+          role="dialog"
+          aria-modal="true"
+          aria-label={activeCertificate.title}
+          onClick={() => setActiveCertificate(null)}
+        >
+          <div
+            className={styles.certModalFrame}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className={styles.certModalTop}>
+              <span className={styles.certModalStamp}>
+                {activeCertificate.period} · GDG on Campus OAU
+              </span>
+              <button
+                type="button"
+                className={styles.certModalClose}
+                onClick={() => setActiveCertificate(null)}
+                aria-label="Close certificate preview"
+              >
+                Close ×
+              </button>
+            </div>
+            <div className={styles.certModalImageWrap}>
+              <Image
+                src={activeCertificate.certificatePreview}
+                alt="Builders Jam Hackathon 2026 Certificate of Participation for Samuel Oguntona"
+                width={1400}
+                height={1000}
+                unoptimized
+              />
+            </div>
+            <div className={styles.certModalFooter}>
+              <div>
+                <p className={styles.certModalTitle}>{activeCertificate.title}</p>
+                {activeCertificate.signedBy ? (
+                  <p className={styles.certModalSub}>Signed by {activeCertificate.signedBy}</p>
+                ) : null}
+                {activeCertificate.teamProject ? (
+                  <p className={styles.certModalSub}>{activeCertificate.teamProject}</p>
+                ) : null}
+              </div>
+              <a
+                href={activeCertificate.certificatePdf}
+                target="_blank"
+                rel="noreferrer"
+                className={styles.certPrimaryBtn}
+              >
+                Open / Download PDF ↗
+              </a>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 }

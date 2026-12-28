@@ -4,6 +4,20 @@ import styles from "./projects.module.css";
 
 const notes = [
   {
+    id: "project-campusshift",
+    name: "CampusShift",
+    status: "Shipped · Team Xception · 19/20",
+    topic: "Builders Jam 2026",
+    question: "How do students take campus gigs with protected milestone pay?",
+    description:
+      "Built by Team Xception (@Deri_nxo, @OlawaleEmm79273, Samuel Oguntona) for Builders Jam 2026 with Vercel, Neon PostgreSQL, and Novac Payment API escrow integration. Scored 19/20 on campus market relevance and earned the highest presentation score.",
+    detail: "Vercel · Neon PostgreSQL · Novac Payment API",
+    href: "https://campusshift.vercel.app",
+    linkLabel: "Visit CampusShift",
+    secondaryHref: "https://x.com/bukssamuel25/status/2135011432953442695?a=Be4WNgzAmGNzoQuOKp4&s=20",
+    secondaryLabel: "Read Launch Thread",
+  },
+  {
     id: "project-unhook",
     name: "Unhook",
     status: "Shipped · Hackathon",
@@ -37,6 +51,17 @@ const notes = [
       "Models answer independently, critique each other, and revise without forced consensus—logging every shift in reasoning.",
     detail: "Python · OpenRouter · Transcript logging",
   },
+  {
+    id: "project-refyne",
+    name: "Refyne",
+    status: "December 2026",
+    topic: "Live web app",
+    question: "Cloudflare Pages deployment.",
+    description: "Retail web application deployed on Cloudflare Pages.",
+    detail: "December 2026",
+    href: "https://hellouneemo.com/",
+    linkLabel: "Visit hellouneemo.com",
+  },
 ];
 
 export default function SelectedProjects() {
@@ -50,7 +75,7 @@ export default function SelectedProjects() {
           </h2>
         </div>
         <p>
-          One flagship build, one shipped hackathon tool,<br />and two ongoing AI experiments.
+          Flagship marketplace, two hackathon builds,<br />AI experiments, and a live web app.
         </p>
       </header>
       <div className={styles.gallery}>
@@ -106,16 +131,28 @@ export default function SelectedProjects() {
               <div className={styles.noteBody}>
                 <p>{project.description}</p>
                 <p className={styles.stack}>{project.detail}</p>
-                {project.href ? (
-                  <a
-                    className="text-link"
-                    href={project.href}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {project.linkLabel}
-                  </a>
-                ) : null}
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "0.75rem 1.4rem" }}>
+                  {project.href ? (
+                    <a
+                      className="text-link"
+                      href={project.href}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {project.linkLabel}
+                    </a>
+                  ) : null}
+                  {"secondaryHref" in project && project.secondaryHref ? (
+                    <a
+                      className="text-link"
+                      href={project.secondaryHref}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {project.secondaryLabel}
+                    </a>
+                  ) : null}
+                </div>
               </div>
             </ProjectCard>
           ))}

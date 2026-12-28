@@ -38,6 +38,8 @@ export interface TimelineEntry {
   preservedOriginal?: boolean;
   diagram?: "middleman" | "unhook" | "samuel" | "portfolio";
   photos?: FramedPhoto[];
+  evidenceTable?: { layer: string; artifact: string; verdict: string }[];
+  highlightBadge?: string;
   image?: {
     src: string;
     alt: string;
@@ -52,6 +54,13 @@ export interface ExplorationItem {
   id: string;
   title: string;
   period: string;
+  location?: string;
+  issuer?: string;
+  signedBy?: string;
+  teamProject?: string;
+  certificatePdf?: string;
+  certificatePreview?: string;
+  emberTheme?: boolean;
   status: "EXPERIMENT / RESEARCH" | "LEARNING / PARTICIPATION";
   kind: "Research & Concepts" | "Cloud & Systems" | "Community & Events";
   summary: string;
@@ -431,9 +440,168 @@ export const TIMELINE_ENTRIES: TimelineEntry[] = [
       },
     ],
   },
+  {
+    id: "campusshift-hackathon",
+    date: "2026-12-19",
+    displayDate: "Dec 7–19, 2026",
+    sortOrder: 14,
+    title: "CampusShift — Team Xception (Builders Jam 2026)",
+    status: "SHIPPED / COMPLETED",
+    highlightBadge: "19/20 Market Relevance · Top Presentation",
+    summary:
+      "An escrow-backed campus staffing platform built by Team Xception for Builders Jam 2026, connecting students with campus gigs and secure milestone payments.",
+    contribution:
+      "Built, deployed, and presented with @Deri_nxo and @OlawaleEmm79273—integrating Vercel, Neon PostgreSQL, and Novac Payment API escrow flows.",
+    stack: ["Vercel", "Neon PostgreSQL", "Novac Payment API"],
+    photos: [
+      {
+        src: "/images/campusshift-leaderboard.png",
+        alt: "Builders Jam 2026 leaderboard showing CampusShift by Team Xception with 19/20 Campus Relevance and 8/10 Presentation",
+        cursiveNote: "Team Xception — 19/20 Campus Relevance & Top Presentation (8/10).",
+        stamp: "DEC 2026 · BUILDERS JAM",
+        objectPosition: "50% 100%",
+        priority: "primary",
+      },
+    ],
+    links: [
+      { label: "campusshift.vercel.app", href: "https://campusshift.vercel.app" },
+      {
+        label: "View Hackathon Thread",
+        href: "https://x.com/bukssamuel25/status/2135011432953442695?a=Be4WNgzAmGNzoQuOKp4&s=20",
+      },
+    ],
+  },
+  {
+    id: "linux-mint-postmortem",
+    date: "2026-12-18",
+    displayDate: "Dec 2026",
+    sortOrder: 15,
+    title: "Post-Mortem: Diagnosing a Black-Screen Session Collision on Linux Mint 22.2",
+    status: "SHIPPED / COMPLETED",
+    summary:
+      "Root-cause investigation of a blank-screen login outage on a Dell Latitude E5410 where X11 stayed alive behind a live cursor.",
+    contribution:
+      "Isolated the LightDM default forcing Cinnamon (colliding with XFCE's light-locker, PolicyKit agents, and WhiteSur-Dark metadata), ruled out Xorg/kernel/disk faults, and locked Session=xfce & XSession=xfce in AccountsService and ~/.dmrc.",
+    evidenceTable: [
+      {
+        layer: "GPU / Xorg",
+        artifact: 'grep "(EE)" /var/log/Xorg.0.log.old',
+        verdict: "Ruled out (0 errors)",
+      },
+      {
+        layer: "Disk / Cache",
+        artifact: "/ 88% (12G free) · ~/.cache 2.8G · apt 60K · /tmp 9.6M",
+        verdict: "Ruled out (healthy)",
+      },
+      {
+        layer: "Display Manager",
+        artifact: "/etc/lightdm/lightdm.conf.d/70-linuxmint.conf",
+        verdict: "Root trigger (forced cinnamon)",
+      },
+      {
+        layer: "Session Collision",
+        artifact: "light-locker vs Cinnamon screensaver · PolicyKit · at-spi2 · WhiteSur-Dark",
+        verdict: "Caused blank session",
+      },
+      {
+        layer: "USB Side Fault",
+        artifact: "lsusb · ID 0e8d:2008 MediaTek Inc. (error -32 / -71)",
+        verdict: "Unrelated TTY spam",
+      },
+      {
+        layer: "Resolution",
+        artifact: "/var/lib/AccountsService/users/samuel & ~/.dmrc",
+        verdict: "Locked Session=xfce",
+      },
+    ],
+    stack: ["Linux Mint 22.2", "X11", "LightDM", "XFCE", "Forensics"],
+  },
+  {
+    id: "refyne-live",
+    date: "2026-12-20",
+    displayDate: "December 2026",
+    sortOrder: 16,
+    title: "Refyne",
+    status: "SHIPPED / COMPLETED",
+    summary: "Retail web application deployed on Cloudflare Pages.",
+    contribution: "Live public link only (private repository).",
+    stack: ["Cloudflare Pages"],
+    links: [{ label: "hellouneemo.com", href: "https://hellouneemo.com/" }],
+  },
 ];
 
 export const EXPLORATION_ITEMS: ExplorationItem[] = [
+  {
+    id: "builders-jam-2026-certificate",
+    title: "Builders Jam 2026 — Certificate",
+    period: "Dec 7–19, 2026",
+    issuer: "GDG on Campus OAU",
+    certificatePdf: "/certificates/Samuel%20Oguntona%20-%20Builders%20Jam%202026%20Certificate.pdf",
+    certificatePreview: "/images/builders-jam-2026-certificate.png",
+    emberTheme: true,
+    status: "LEARNING / PARTICIPATION",
+    kind: "Community & Events",
+    summary: "Team Xception · CampusShift — GDG on Campus OAU.",
+    focus: ["GDG on Campus OAU", "Dec 7–19, 2026", "Team Xception"],
+  },
+  {
+    id: "gdg-oau-hangout-2026",
+    title: 'GDG on Campus OAU Hangout',
+    period: "Dec 19, 2026",
+    location: "OAU, Ile-Ife",
+    emberTheme: true,
+    status: "LEARNING / PARTICIPATION",
+    kind: "Community & Events",
+    summary: '"404: Screen Not Found, Let\'s Touch Grass" — end-of-year hangout & showcase.',
+    focus: ["GDG on Campus OAU", "Dec 19, 2026", "CampusShift"],
+    photos: [
+      {
+        src: "/images/gdgoau395.jpg",
+        alt: "Group shot in front of the GDG on Campus OAU banner",
+        cursiveNote: "GDG on Campus OAU — 404: Screen Not Found.",
+        stamp: "DEC 19, 2026 · GDG OAU",
+        objectPosition: "50% 35%",
+        priority: "primary",
+      },
+      {
+        src: "/images/nimi1_22.jpg",
+        alt: "Wide community group shot at GDG on Campus OAU hangout",
+        cursiveNote: "OAU builders off-screen.",
+        stamp: "DEC 19, 2026 · OAU",
+        objectPosition: "50% 45%",
+        priority: "secondary",
+      },
+    ],
+  },
+  {
+    id: "startup-grind-ife-2026",
+    title: "Startup Grind Ife — Grind & Chill",
+    period: "Dec 19, 2026",
+    location: "Biological Gardens, OAU",
+    emberTheme: true,
+    status: "LEARNING / PARTICIPATION",
+    kind: "Community & Events",
+    summary: "End-of-year meetup for builders and founders.",
+    focus: ["Startup Grind Ife", "Dec 19, 2026", "OAU"],
+    photos: [
+      {
+        src: "/images/photo_5852573362863937007_y%20(2).jpg",
+        alt: "Outdoor picnic discussion circle at Startup Grind Ife",
+        cursiveNote: "Picnic circle at Biological Gardens, OAU.",
+        stamp: "DEC 19, 2026 · PICNIC",
+        objectPosition: "50% 45%",
+        priority: "primary",
+      },
+      {
+        src: "/images/photo_5852573362863936987_y.jpg",
+        alt: "Startup Grind Ife group photo outside the venue",
+        cursiveNote: "Startup Grind Ife Chapter.",
+        stamp: "DEC 19, 2026 · CHAPTER",
+        objectPosition: "50% 45%",
+        priority: "secondary",
+      },
+    ],
+  },
   {
     id: "synapse-exploration",
     title: "Project SYNAPSE",

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import styles from "./home.module.css";
 
 const technologies = [
@@ -20,6 +20,9 @@ const aiTools = [
   { name: "ChatGPT", icon: "chatgpt.svg" },
 ];
 
+const LEAD_TEXT =
+  "I’m Samuel Oguntona (Buks Samuel) — studying Information Systems at Obafemi Awolowo University in Ile-Ife, Nigeria.";
+
 function ToolList({ items, label }: { items: typeof technologies; label: string }) {
   return (
     <ul className={styles.tools} aria-label={label}>
@@ -37,12 +40,61 @@ function ToolList({ items, label }: { items: typeof technologies; label: string 
 
 export default function StoryDisclosure() {
   const [open, setOpen] = useState(false);
+  const leadRef = useRef<HTMLParagraphElement>(null);
+  const wordRefs = useRef<Array<HTMLSpanElement | null>>([]);
+  const words = useMemo(() => LEAD_TEXT.split(" "), []);
+
+  useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (reduced.matches) return;
+
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const el = leadRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const progress = Math.max(0, Math.min(1, (vh * 0.88 - rect.top) / (vh * 0.48)));
+      const total = words.length;
+      wordRefs.current.forEach((span, idx) => {
+        if (!span) return;
+        const start = idx / total;
+        const end = (idx + 2.5) / total;
+        const local = Math.max(0, Math.min(1, (progress - start) / Math.max(0.01, end - start)));
+        span.style.opacity = (0.28 + local * 0.72).toFixed(3);
+      });
+    };
+
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [words.length]);
 
   return (
     <div className={styles.storyCopy}>
-      <p className={styles.storyLead}>
-        I’m Samuel Oguntona (Buks Samuel) — studying Information Systems at Obafemi Awolowo
-        University in Ile-Ife, Nigeria.
+      <p ref={leadRef} className={styles.storyLead}>
+        {words.map((word, idx) => (
+          <span
+            key={`${word}-${idx}`}
+            ref={(node) => {
+              wordRefs.current[idx] = node;
+            }}
+            className={styles.scrubWord}
+          >
+            {word}
+            {idx < words.length - 1 ? " " : ""}
+          </span>
+        ))}
       </p>
       <p>
         Shipping products pulled me into databases, auth, payments, deployment, and Linux. That

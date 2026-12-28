@@ -16,6 +16,8 @@ export function createFilesystem(): DirNode {
     "resume.txt": file("Download the public résumé: /resume/Samuel-Oguntona-Resume-Public.pdf"),
     projects: dir({
       "middleman.md": file("The Middleman: Nigeria-first digital-product marketplace with optional creator customization. Next.js, TypeScript, Supabase, Vercel. In development (purchases paused pending payout-hold verification). https://www.themiddleman.com.ng"),
+      "campusshift.md": file("CampusShift: escrow-backed campus staffing platform built with @Deri_nxo and @OlawaleEmm79273 (Dec 2026 hackathon). Scored 19/20 campus relevance & top presentation. Vercel, Neon PostgreSQL, Novac. https://campusshift.vercel.app"),
+      "linux-mint-postmortem.md": file("Post-Mortem (Dec 2026): Black-screen login collision on Linux Mint 22.2 (Dell Latitude E5410). Ruled out Xorg/kernel/disk. Cause: LightDM forced cinnamon where light-locker collided with Cinnamon screensaver + duplicate PolicyKit agents + WhiteSur-Dark metadata failures. Side fault: MediaTek USB 0e8d:2008. Fix: locked Session=xfce & XSession=xfce."),
       "unhook.md": file("Unhook: AI subscription & free-trial tracker built solo for the Meta Global AI Developer Hackathon using Meta Model API (muse-spark-1.3), Next.js, TypeScript, and localStorage. Shipped. https://github.com/samuelbukumni/unhook"),
       "skillprint.md": file("SkillPrint: a concept for adaptive learner assessment and a suggested course starting point. Not a released product."),
       "samuel.md": file("S.A.M.U.E.L.: offline-first Python & PyQt6 voice assistant with Vosk, Piper TTS, Wikipedia study notes, and psutil on 4GB RAM. https://github.com/samuelbukumni/samuel-assistant"),
