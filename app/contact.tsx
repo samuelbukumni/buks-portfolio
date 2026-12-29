@@ -59,7 +59,8 @@ export default function Contact() {
         <h2 id="contact-title">Let’s talk.</h2>
         <p>
           I’m open to internships, collaborations, and learning from people
-          working in software, cloud, or AI safety. Say hello.
+          working in software, cloud infrastructure, security, or AI systems.
+          Say hello.
         </p>
         <a className={styles.email} href="mailto:samuelbukumni@gmail.com">
           samuelbukumni@gmail.com

@@ -49,3 +49,11 @@ test('help, flags, errors and simulated safety', () => {
   assert.match(execute(shell,'notacommand'),/command not found/);
   assert.match(execute(shell,'rm -r /'),/Cannot modify the filesystem root/);
 });
+test('dec 2026 projects and Year 3 CIS profile are present in virtual filesystem', () => {
+  const shell = createShell();
+  assert.match(execute(shell, 'cat about.txt'), /Year 3 Information Systems/);
+  assert.match(execute(shell, 'cat projects/campusshift.md'), /19\/20/);
+  assert.match(execute(shell, 'cat projects/linux-mint-postmortem.md'), /Session=xfce/);
+  assert.match(execute(shell, 'cat projects/refyne.md'), /Cloudflare Pages/);
+});
+

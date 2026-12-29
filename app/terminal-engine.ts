@@ -6,19 +6,20 @@ const dir = (children: Record<string, Node> = {}): DirNode => ({ type: "dir", ch
 export const HOME = "/home/buks/portfolio";
 export function createFilesystem(): DirNode {
   return dir({ home: dir({ buks: dir({ portfolio: dir({
-    "now.txt": file("Building The Middleman (browse-only prep & payout-hold verification), studying AWS Cloud Practitioner & AI evaluation, and updating 2026 Wrapped."),
-    ".clue": file("You checked hidden files (`ls -a`). Nice.\nTry clicking my portrait at the top of the page — or inspect the old-photograph frames inside 2026 Wrapped."),
-    "about.txt": file("Samuel Oguntona (Buks Samuel) is an Information Systems student at Obafemi Awolowo University, Ile-Ife. He builds software and investigates how it works."),
-    "skills.txt": file("Technologies I work with: Next.js, TypeScript, Supabase, Python, Git, Linux Mint. Cloud fundamentals and AI evaluation are current learning areas."),
-    "education.txt": file("Information Systems at Obafemi Awolowo University, Ile-Ife. HP LIFE courses: AI for Beginners, Customer Experience (CX), Effective Presentations, Business Email."),
-    "experience.txt": file("Building The Middleman: interface, accounts, database, payments, and deployment. In development. Shipped Unhook for Meta Global AI Developer Hackathon; see projects/."),
+    "now.txt": file("Building The Middleman (browse-only prep & payout-hold verification), studying AWS Cloud Practitioner, Linux administration, security, and AI systems, and maintaining 2026 Wrapped."),
+    ".clue": file("You checked hidden files (`ls -a`). Nice.\nTry clicking my portrait at the top of the page — or inspect the archival photo frames inside 2026 Wrapped."),
+    "about.txt": file("Samuel Oguntona (Buks Samuel) is a Year 3 Information Systems student at Obafemi Awolowo University, Ile-Ife. He builds software and investigates the infrastructure underneath it."),
+    "skills.txt": file("Technologies I work with: Next.js, TypeScript, Supabase, Python, Git, Linux Mint. Current focus areas: cloud infrastructure, web security, and AI systems."),
+    "education.txt": file("Year 3 Information Systems at Obafemi Awolowo University, Ile-Ife. HP LIFE courses: AI for Beginners, Customer Experience (CX), Effective Presentations, Business Email."),
+    "experience.txt": file("Building The Middleman (interface, accounts, database, payments, deployment — in development). Shipped CampusShift (19/20, Builders Jam 2026) and Unhook (Meta Global AI Developer Hackathon); see projects/."),
     "contact.txt": file("samuelbukumni@gmail.com\nGitHub: https://github.com/samuelbukumni\nLinkedIn: https://www.linkedin.com/in/oguntona-samuel/\nX: https://x.com/bukssamuel25\nTikTok: https://www.tiktok.com/@bukssamuel"),
     "resume.txt": file("Download the public résumé: /resume/Samuel-Oguntona-Resume-Public.pdf"),
     projects: dir({
       "middleman.md": file("The Middleman: Nigeria-first digital-product marketplace with optional creator customization. Next.js, TypeScript, Supabase, Vercel. In development (purchases paused pending payout-hold verification). https://www.themiddleman.com.ng"),
-      "campusshift.md": file("CampusShift: escrow-backed campus staffing platform built with @Deri_nxo and @OlawaleEmm79273 (Dec 2026 hackathon). Scored 19/20 campus relevance & top presentation. Vercel, Neon PostgreSQL, Novac. https://campusshift.vercel.app"),
+      "campusshift.md": file("CampusShift: escrow-backed campus staffing platform built with @Deri_nxo and @OlawaleEmm79273 (Builders Jam 2026). Scored 19/20 campus relevance & top presentation. Vercel, Neon PostgreSQL, Novac. https://campusshift.vercel.app"),
       "linux-mint-postmortem.md": file("Post-Mortem (Dec 2026): Black-screen login collision on Linux Mint 22.2 (Dell Latitude E5410). Ruled out Xorg/kernel/disk. Cause: LightDM forced cinnamon where light-locker collided with Cinnamon screensaver + duplicate PolicyKit agents + WhiteSur-Dark metadata failures. Side fault: MediaTek USB 0e8d:2008. Fix: locked Session=xfce & XSession=xfce."),
       "unhook.md": file("Unhook: AI subscription & free-trial tracker built solo for the Meta Global AI Developer Hackathon using Meta Model API (muse-spark-1.3), Next.js, TypeScript, and localStorage. Shipped. https://github.com/samuelbukumni/unhook"),
+      "refyne.md": file("Refyne: live retail web application deployed on Cloudflare Pages (Dec 2026, private repo). https://hellouneemo.com/"),
       "skillprint.md": file("SkillPrint: a concept for adaptive learner assessment and a suggested course starting point. Not a released product."),
       "samuel.md": file("S.A.M.U.E.L.: offline-first Python & PyQt6 voice assistant with Vosk, Piper TTS, Wikipedia study notes, and psutil on 4GB RAM. https://github.com/samuelbukumni/samuel-assistant"),
       "synapse.md": file("SYNAPSE: a multi-model discussion experiment exploring independent answers, critique and revision without forced consensus."),

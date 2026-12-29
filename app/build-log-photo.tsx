@@ -11,43 +11,18 @@ export interface FramedPhoto {
   stamp: string;
   objectPosition?: string;
   priority?: "primary" | "secondary";
+  width?: number;
+  height?: number;
 }
 
 export function SignaturePhotoGallery({
   photos,
   onOpenPhoto,
-  reducedMotion,
 }: {
   photos: FramedPhoto[];
   onOpenPhoto: (photo: FramedPhoto) => void;
-  reducedMotion: boolean;
+  reducedMotion?: boolean;
 }) {
-  const hoverTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
-    };
-  }, []);
-
-  const startHoverIntent = (photo: FramedPhoto) => {
-    if (reducedMotion) return;
-    if (typeof window !== "undefined" && !window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-      return;
-    }
-    if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
-    hoverTimerRef.current = setTimeout(() => {
-      onOpenPhoto(photo);
-    }, 900);
-  };
-
-  const cancelHoverIntent = () => {
-    if (hoverTimerRef.current) {
-      clearTimeout(hoverTimerRef.current);
-      hoverTimerRef.current = null;
-    }
-  };
-
   const isFeaturedPair = photos.length === 2 && photos[0]?.priority === "primary";
 
   return (
@@ -67,11 +42,8 @@ export function SignaturePhotoGallery({
             data-cursor="photo"
             onClick={(event) => {
               event.stopPropagation();
-              cancelHoverIntent();
               onOpenPhoto(photo);
             }}
-            onMouseEnter={() => startHoverIntent(photo)}
-            onMouseLeave={cancelHoverIntent}
             aria-label={`Inspect photo: ${photo.cursiveNote}`}
           >
             <span className={styles.frameCornerTL} aria-hidden="true" />
@@ -91,8 +63,8 @@ export function SignaturePhotoGallery({
               <Image
                 src={photo.src}
                 alt={photo.alt}
-                width={900}
-                height={700}
+                width={photo.width ?? 1024}
+                height={photo.height ?? 768}
                 sizes={
                   isFeaturedPair && idx === 0
                     ? "(max-width: 720px) 88vw, 420px"
@@ -123,13 +95,24 @@ export function SignaturePhotoLightbox({
   photo: FramedPhoto | null;
   onClose: () => void;
 }) {
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+
   useEffect(() => {
     if (!photo) return;
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    closeBtnRef.current?.focus();
+
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+      previousFocus?.focus();
+    };
   }, [onClose, photo]);
 
   if (!photo) return null;
@@ -157,6 +140,7 @@ export function SignaturePhotoLightbox({
             {photo.stamp}
           </span>
           <button
+            ref={closeBtnRef}
             type="button"
             className={styles.lightboxClose}
             onClick={onClose}
@@ -170,8 +154,8 @@ export function SignaturePhotoLightbox({
           <Image
             src={photo.src}
             alt={photo.alt}
-            width={1400}
-            height={1100}
+            width={photo.width ?? 1400}
+            height={photo.height ?? 1050}
             sizes="92vw"
             priority
           />

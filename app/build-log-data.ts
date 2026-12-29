@@ -157,9 +157,9 @@ export const ORBIT_TOOLS: OrbitTool[] = [
 export const VERIFIED_STATS: WrappedStat[] = [
   {
     id: "projects",
-    value: 4,
+    value: 5,
     label: "Core software & AI projects built",
-    source: "The Middleman, Unhook, S.A.M.U.E.L., SYNAPSE",
+    source: "The Middleman, CampusShift, Unhook, S.A.M.U.E.L., SYNAPSE",
   },
   {
     id: "audit-tests",
@@ -169,9 +169,9 @@ export const VERIFIED_STATS: WrappedStat[] = [
   },
   {
     id: "hackathon",
-    value: 1,
-    label: "Solo global AI hackathon entry shipped",
-    source: "Unhook · Meta Global AI Developer Hackathon",
+    value: 2,
+    label: "Hackathon builds shipped in 2026",
+    source: "CampusShift (Builders Jam, 19/20) & Unhook (Meta AI)",
   },
   {
     id: "public-repos",
@@ -213,9 +213,9 @@ export const MONTH_PULSES: MonthPulse[] = [
   {
     id: "dec",
     month: "Dec",
-    headline: "Pitching & Next Steps",
-    summary: "Logged the GaaS exploration, pitched The Middleman at Venture Built Club, and preparing the SEO Africa Industry Insight application.",
-    entriesCount: "Ongoing momentum",
+    headline: "Pitching, Builders Jam & Linux Forensics",
+    summary: "Pitched The Middleman at Venture Built Club, shipped CampusShift (19/20) with Team Xception at Builders Jam, resolved a Linux Mint 22.2 session post-mortem, and deployed Refyne.",
+    entriesCount: "CampusShift + Post-mortem",
   },
 ];
 
@@ -241,6 +241,8 @@ export const TIMELINE_ENTRIES: TimelineEntry[] = [
         stamp: "OCT 2026 · WAITLIST",
         objectPosition: "50% 0%",
         priority: "primary",
+        width: 1348,
+        height: 926,
       },
     ],
     links: [{ label: "themiddleman.com.ng", href: "https://www.themiddleman.com.ng" }],
@@ -429,6 +431,8 @@ export const TIMELINE_ENTRIES: TimelineEntry[] = [
         stamp: "DEC 2026 · SOLO",
         objectPosition: "50% 18%",
         priority: "primary",
+        width: 771,
+        height: 1024,
       },
       {
         src: "/images/venture-built-group.jpg",
@@ -437,6 +441,8 @@ export const TIMELINE_ENTRIES: TimelineEntry[] = [
         stamp: "DEC 2026 · COHORT",
         objectPosition: "50% 42%",
         priority: "secondary",
+        width: 1024,
+        height: 771,
       },
     ],
   },
@@ -461,6 +467,8 @@ export const TIMELINE_ENTRIES: TimelineEntry[] = [
         stamp: "DEC 2026 · BUILDERS JAM",
         objectPosition: "50% 100%",
         priority: "primary",
+        width: 1024,
+        height: 480,
       },
     ],
     links: [
@@ -562,6 +570,8 @@ export const EXPLORATION_ITEMS: ExplorationItem[] = [
         stamp: "DEC 19, 2026 · GDG OAU",
         objectPosition: "50% 35%",
         priority: "primary",
+        width: 1024,
+        height: 682,
       },
       {
         src: "/images/nimi1_22.jpg",
@@ -570,6 +580,8 @@ export const EXPLORATION_ITEMS: ExplorationItem[] = [
         stamp: "DEC 19, 2026 · OAU",
         objectPosition: "50% 45%",
         priority: "secondary",
+        width: 1024,
+        height: 768,
       },
     ],
   },
@@ -591,6 +603,8 @@ export const EXPLORATION_ITEMS: ExplorationItem[] = [
         stamp: "DEC 19, 2026 · PICNIC",
         objectPosition: "50% 45%",
         priority: "primary",
+        width: 1024,
+        height: 768,
       },
       {
         src: "/images/photo_5852573362863936987_y.jpg",
@@ -599,6 +613,8 @@ export const EXPLORATION_ITEMS: ExplorationItem[] = [
         stamp: "DEC 19, 2026 · CHAPTER",
         objectPosition: "50% 45%",
         priority: "secondary",
+        width: 1024,
+        height: 768,
       },
     ],
   },
@@ -671,6 +687,8 @@ export const EXPLORATION_ITEMS: ExplorationItem[] = [
         stamp: "DEC 2026 · OAU",
         objectPosition: "50% 35%",
         priority: "primary",
+        width: 1400,
+        height: 788,
       },
       {
         src: "/images/aws-oau-hangout-2.jpg",
@@ -679,6 +697,8 @@ export const EXPLORATION_ITEMS: ExplorationItem[] = [
         stamp: "DEC 2026 · COMMUNITY",
         objectPosition: "50% 35%",
         priority: "secondary",
+        width: 1400,
+        height: 788,
       },
     ],
   },
@@ -699,7 +719,7 @@ export const EXPLORATION_ITEMS: ExplorationItem[] = [
     status: "LEARNING / PARTICIPATION",
     kind: "Community & Events",
     summary:
-      "Invited to submit a speaker profile for Global Africa Tech 2027 (Algiers, 12–14 Apr 2027) and preparing an application for the upcoming 12 Dec SEO Africa Industry Insight Session.",
+      "Invited to submit a speaker profile for Global Africa Tech 2027 (Algiers, 12–14 Apr 2027) and prepared an application for the December SEO Africa Industry Insight Session.",
     focus: ["Speaker Draft", "Industry Insight", "Community"],
   },
 ];

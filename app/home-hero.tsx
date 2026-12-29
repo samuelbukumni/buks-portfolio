@@ -76,17 +76,20 @@ export default function HomeHero() {
                 ))}
               </span>
             </h1>
-            <p className={styles.role}>I build software and investigate how it works.</p>
+            <p className={styles.role}>
+              I build software and investigate the systems underneath.
+            </p>
             <p className={styles.support}>
-              Building The Middleman (pitched at Venture Built Club), shipping AI tools like
-              Unhook, and learning Linux, cloud, and systems from the ground up.
+              Year 3 Information Systems student at OAU building The Middleman, shipping hackathon
+              builds like CampusShift and Unhook, and studying Linux, cloud infrastructure,
+              security, and AI systems from the ground up.
             </p>
             <div className={styles.heroLinks}>
               <a className={styles.cta} href="#work">
                 See my projects
               </a>
               <a className={styles.ctaSecondary} href="#build-log">
-                2026 Wrapped
+                2026 Wrapped ↓
               </a>
             </div>
           </div>

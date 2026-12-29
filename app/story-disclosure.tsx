@@ -21,7 +21,7 @@ const aiTools = [
 ];
 
 const LEAD_TEXT =
-  "I’m Samuel Oguntona (Buks Samuel) — studying Information Systems at Obafemi Awolowo University in Ile-Ife, Nigeria.";
+  "I’m Samuel Oguntona (Buks Samuel) — a Year 3 Information Systems student at Obafemi Awolowo University in Ile-Ife, Nigeria.";
 
 function ToolList({ items, label }: { items: typeof technologies; label: string }) {
   return (
@@ -55,14 +55,15 @@ export default function StoryDisclosure() {
       if (!el) return;
       const rect = el.getBoundingClientRect();
       const vh = window.innerHeight;
-      const progress = Math.max(0, Math.min(1, (vh * 0.88 - rect.top) / (vh * 0.48)));
+      // Complete reveal well before the paragraph reaches mid-screen so copy stays fully legible.
+      const progress = Math.max(0, Math.min(1, (vh * 0.98 - rect.top) / (vh * 0.34)));
       const total = words.length;
       wordRefs.current.forEach((span, idx) => {
         if (!span) return;
-        const start = idx / total;
-        const end = (idx + 2.5) / total;
+        const start = (idx / total) * 0.72;
+        const end = Math.min(1, start + 0.28);
         const local = Math.max(0, Math.min(1, (progress - start) / Math.max(0.01, end - start)));
-        span.style.opacity = (0.28 + local * 0.72).toFixed(3);
+        span.style.opacity = (0.64 + local * 0.36).toFixed(3);
       });
     };
 
@@ -97,25 +98,27 @@ export default function StoryDisclosure() {
         ))}
       </p>
       <p>
-        Shipping products pulled me into databases, auth, payments, deployment, and Linux. That
-        curiosity is what pulls me toward cloud engineering and AI evaluation.
+        Shipping web apps and hackathon builds pulled me straight into databases, auth boundaries,
+        deployment, and Linux debugging. That curiosity is what pulls me toward cloud
+        infrastructure, security, and AI systems.
       </p>
 
       <button
         type="button"
         className={styles.storyToggle}
         aria-expanded={open}
+        aria-controls="story-details-drawer"
         onClick={() => setOpen((current) => !current)}
       >
-        {open ? "Fold away the details" : "Uncover the deeper story & stack +"}
+        {open ? "Fold away the details −" : "Uncover the deeper story & stack +"}
       </button>
 
       {open ? (
-        <div className={styles.storyDrawer}>
+        <div id="story-details-drawer" className={styles.storyDrawer}>
           <p>
-            Working on assistants and multi-model discussions made me curious about reliability,
-            disagreement, and where humans should stay in the loop. Outside code, I enjoy music,
-            space and science, and trying unfamiliar things.
+            Working on offline assistants and multi-model discussions made me curious about
+            reliability, disagreement, permission boundaries, and where humans should stay in the
+            loop. Outside code, I enjoy music, space and science, and trying unfamiliar things.
           </p>
           <div className={styles.toolGroup}>
             <h3>Technologies I work with</h3>
