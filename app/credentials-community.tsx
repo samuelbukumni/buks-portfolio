@@ -3,26 +3,27 @@ import styles from "./credentials.module.css";
 const entries = [
   {
     label: "University",
-    title: "Information Systems at OAU",
-    detail: "Obafemi Awolowo University, Ile-Ife — studying how systems and people fit together.",
+    title: "Information Systems (Year 3) at OAU",
+    detail:
+      "Obafemi Awolowo University, Ile-Ife — studying how information systems, software infrastructure, and people fit together.",
   },
   {
     label: "2026 Events",
     title: "Hackathons, summits & cohorts",
     detail:
-      "Meta Global AI Developer Hackathon (solo), Venture Built Club, MLH Global Hack Week: Agents, and 2026 ACAI Summit.",
+      "Builders Jam 2026 (GDG on Campus OAU), Meta Global AI Developer Hackathon (solo), Venture Built Club, MLH Global Hack Week: Agents, Startup Grind Ife, and 2026 ACAI Summit.",
   },
   {
     label: "Communities",
-    title: "AWS Student Builders, TESSA & ACJ",
+    title: "AWS Student Builders, GDG, TESSA & ACJ",
     detail:
-      "Active in AWS Student Builder Group OAU, TESSA, and the Association of Campus Journalists at OAU.",
+      "Active in AWS Student Builder Group OAU, GDG on Campus OAU events, TESSA, and the Association of Campus Journalists at OAU.",
   },
   {
     label: "Training",
-    title: "Cloud, Linux & HP LIFE",
+    title: "Cloud, Linux, Security & HP LIFE",
     detail:
-      "AWS Cloud Practitioner Essentials (in progress), HP LIFE courses, Digital Training Academy Scholarship (2026), and AI evaluation study.",
+      "AWS Cloud Practitioner Essentials (in progress), hands-on Linux Mint administration, HP LIFE courses, Digital Training Academy Scholarship (2026), and AI evaluation & security study.",
   },
 ];
 
@@ -34,7 +35,7 @@ export default function CredentialsCommunity() {
         <h2 id="learning-title">
           <span className="colour-sweep">Where I’ve been learning.</span>
         </h2>
-        <p>Campus, cohorts, cloud training, and builder communities across 2026.</p>
+        <p>Campus, cohorts, cloud &amp; Linux study, and builder communities across 2026.</p>
       </div>
       <ol className={styles.timeline}>
         {entries.map((entry) => (

@@ -7,8 +7,8 @@
 .opening[data-phase="waiting"] .caret { animation:caretBlink .44s steps(1,end) 3; }
 .opening[data-phase="glitch"] .greeting { animation:textShift 260ms steps(1,end) both; }
 .opening[data-phase="glitch"] .message::after { content:attr(data-text); position:absolute; inset:0; color:#9cad99; clip-path:inset(35% 0 38%); transform:translateX(3px); opacity:.55; }
-.opening button { position:absolute; bottom:1.5rem; right:var(--gutter); background:none; border:0; color:#a8a8a0; font-size:.7rem; padding:.8rem; text-decoration:underline; text-underline-offset:4px; }
-.opening button:focus-visible { outline-color:#ddd; }
+.opening button { position:absolute; bottom:1.5rem; right:var(--gutter); min-height:44px; min-width:44px; display:inline-flex; align-items:center; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.16); border-radius:999px; color:#d7d9cf; font-size:.82rem; padding:.5rem 1.1rem; text-decoration:none; }
+.opening button:focus-visible { outline-color:#68ee86; }
 .opening[data-phase="exit"] { opacity:0; transition:opacity 550ms ease; pointer-events:none; }
 .opening[data-phase="boot"] { animation:failsafe .6s 5.5s forwards; }
 :global(html[data-opening="complete"]) .opening[data-phase="boot"] { display:none; }

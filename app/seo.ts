@@ -11,8 +11,17 @@ export const identityStructuredData = {
       alternateName: ["Oguntona Samuel", "Oguntona Samuel Oluwabukunmi", "Samuel Oluwabukunmi Oguntona", "Buks Samuel", "bukssamuel"],
       url: "https://bukssamuel.dev/",
       image: "https://bukssamuel.dev/images/samuel-oguntona.jpg",
-      description: "Information Systems student at Obafemi Awolowo University building software and learning cloud engineering.",
+      description:
+        "Year 3 Information Systems student at Obafemi Awolowo University building software and studying Linux, cloud infrastructure, security, and AI systems.",
       affiliation: { "@type": "CollegeOrUniversity", name: "Obafemi Awolowo University" },
+      knowsAbout: [
+        "Software Engineering",
+        "Information Systems",
+        "Linux",
+        "Cloud Infrastructure",
+        "Web Security",
+        "AI Systems",
+      ],
       sameAs: [
         "https://github.com/samuelbukumni",
         "https://www.linkedin.com/in/oguntona-samuel/",
@@ -25,7 +34,8 @@ export const identityStructuredData = {
       "@id": "https://bukssamuel.dev/#website",
       name: "Samuel Oguntona | Buks Samuel",
       url: "https://bukssamuel.dev/",
-      description: "Portfolio of Samuel Oguntona (Buks Samuel): software projects, Linux, and cloud engineering learning.",
+      description:
+        "Portfolio and 2026 build log of Samuel Oguntona (Buks Samuel): software projects, Linux post-mortems, cloud infrastructure, security, and AI systems.",
       author: { "@id": personId },
       inLanguage: "en",
     },

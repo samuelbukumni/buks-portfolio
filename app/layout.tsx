@@ -42,16 +42,18 @@ export const metadata: Metadata = {
     : undefined,
   openGraph: {
     type: "website",
-    url: "https://bukssamuel.dev",
+    url: "https://bukssamuel.dev/",
     siteName: "Samuel Oguntona | Buks Samuel",
     title: "Samuel Oguntona (Buks Samuel) | Software & Systems",
-    description: "Samuel Oguntona, also known as Buks Samuel, builds software and explores Linux, cloud engineering, and systems. See his projects and background.",
+    description:
+      "Year 3 Information Systems student at OAU building software (The Middleman, CampusShift, Unhook) and studying Linux, cloud infrastructure, security, and AI systems.",
     images: [{ url: "/images/samuel-oguntona.jpg", width: 1030, height: 1536, alt: "Samuel Oguntona" }],
   },
   twitter: {
     card: "summary",
     title: "Samuel Oguntona (Buks Samuel) | Software & Systems",
-    description: "Samuel Oguntona (Buks Samuel) builds software and explores Linux, cloud engineering, and systems.",
+    description:
+      "Year 3 Information Systems student at OAU building software and studying Linux, cloud infrastructure, security, and AI systems.",
     images: ["/images/samuel-oguntona.jpg"],
   },
   title: {
@@ -59,7 +61,7 @@ export const metadata: Metadata = {
     template: "%s | Samuel Oguntona",
   },
   description:
-    "Samuel Oguntona (Buks Samuel) is an Information Systems student at OAU building The Middleman and exploring Linux, software systems, and cloud engineering.",
+    "Samuel Oguntona (Buks Samuel) is a Year 3 Information Systems student at OAU building The Middleman, CampusShift, and Unhook while studying Linux, cloud infrastructure, security, and AI systems.",
 };
 
 export default function RootLayout({

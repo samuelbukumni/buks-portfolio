@@ -139,6 +139,7 @@ export default function BuildLog() {
   const deckRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<Array<HTMLElement | null>>([]);
   const timelineShellRef = useRef<HTMLDivElement>(null);
+  const dockNavRef = useRef<HTMLElement>(null);
 
   const [activeChapter, setActiveChapter] = useState<string>(WRAPPED_CHAPTERS[0].id);
   const [dockVisible, setDockVisible] = useState(false);
@@ -154,14 +155,25 @@ export default function BuildLog() {
   const [reducedMotion, setReducedMotion] = useState(false);
   const [activePhoto, setActivePhoto] = useState<FramedPhoto | null>(null);
   const [activeCertificate, setActiveCertificate] = useState<ExplorationItem | null>(null);
+  const certCloseRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!activeCertificate) return;
+    const previousFocus =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    certCloseRef.current?.focus();
+
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
       if (event.key === "Escape") setActiveCertificate(null);
     };
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+      previousFocus?.focus();
+    };
   }, [activeCertificate]);
 
   const activeMonth = useMemo(
@@ -279,7 +291,8 @@ export default function BuildLog() {
         const passed = Math.min(scrollable, Math.max(0, -rect.top + window.innerHeight * 0.25));
         root.style.setProperty("--wrapped-progress", (passed / scrollable).toFixed(4));
 
-        const inWrapped = rect.top < window.innerHeight * 0.55 && rect.bottom > window.innerHeight * 0.35;
+        const inWrapped =
+          rect.top < window.innerHeight * 0.55 && rect.bottom > window.innerHeight * 0.68;
         setDockVisible(inWrapped);
       }
 
@@ -307,6 +320,18 @@ export default function BuildLog() {
       if (frameId !== null) window.cancelAnimationFrame(frameId);
     };
   }, [filteredTimeline.length, viewMode]);
+
+  useEffect(() => {
+    const nav = dockNavRef.current;
+    if (!nav) return;
+    const activeBtn = nav.querySelector<HTMLButtonElement>('[data-active="true"]');
+    if (!activeBtn) return;
+    const targetLeft = activeBtn.offsetLeft - (nav.clientWidth - activeBtn.clientWidth) / 2;
+    nav.scrollTo({
+      left: Math.max(0, targetLeft),
+      behavior: reducedMotion ? "auto" : "smooth",
+    });
+  }, [activeChapter, reducedMotion]);
 
   // Track active chapter, dial offscreen pause, and Chapter 01 count-up trigger.
   useEffect(() => {
@@ -481,22 +506,40 @@ export default function BuildLog() {
             <p className={styles.momentumHint}>Select a period to inspect what shifted.</p>
           </div>
           <div className={styles.monthTabs} role="tablist" aria-label="2026 monthly pulse">
-            {MONTH_PULSES.map((pulse) => (
+            {MONTH_PULSES.map((pulse, idx) => (
               <button
                 key={pulse.id}
+                id={`month-tab-${pulse.id}`}
                 type="button"
                 role="tab"
                 aria-selected={pulse.id === activeMonth.id}
+                aria-controls={`month-panel-${pulse.id}`}
                 data-selected={pulse.id === activeMonth.id}
                 className={styles.monthTab}
                 onClick={() => setSelectedMonthId(pulse.id)}
+                onKeyDown={(event) => {
+                  if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+                    event.preventDefault();
+                    const nextIdx =
+                      (idx + (event.key === "ArrowRight" ? 1 : -1) + MONTH_PULSES.length) %
+                      MONTH_PULSES.length;
+                    const nextPulse = MONTH_PULSES[nextIdx];
+                    setSelectedMonthId(nextPulse.id);
+                    document.getElementById(`month-tab-${nextPulse.id}`)?.focus();
+                  }
+                }}
               >
                 <strong>{pulse.month}</strong>
                 <span>{pulse.entriesCount}</span>
               </button>
             ))}
           </div>
-          <div className={styles.monthDetail} role="tabpanel">
+          <div
+            id={`month-panel-${activeMonth.id}`}
+            className={styles.monthDetail}
+            role="tabpanel"
+            aria-labelledby={`month-tab-${activeMonth.id}`}
+          >
             <div>
               <h4>
                 {activeMonth.month}: {activeMonth.headline}
@@ -935,8 +978,9 @@ export default function BuildLog() {
                         <Image
                           src={item.certificatePreview}
                           alt="Builders Jam Hackathon 2026 Certificate of Participation for Samuel Oguntona"
-                          width={1200}
-                          height={850}
+                          width={1600}
+                          height={1236}
+                          sizes="(max-width: 820px) 90vw, 560px"
                           unoptimized
                         />
                       </button>
@@ -1041,7 +1085,7 @@ export default function BuildLog() {
             </p>
             <div className={styles.closingLinks}>
               <a href="#work">Selected projects</a>
-              <a href="#terminal-title">Try the terminal</a>
+              <a href="#terminal">Try the terminal</a>
               <a href="#contact">Get in touch</a>
             </div>
           </div>
@@ -1050,34 +1094,40 @@ export default function BuildLog() {
             <h3>Active threads heading forward</h3>
             <ul>
               <li>The Middleman browse-only launch &amp; payout-hold verification</li>
-              <li>SEO Africa Industry Insight Session application (12 Dec)</li>
               <li>Global Africa Tech 2027 speaker profile draft (Algiers)</li>
-              <li>AWS Cloud Practitioner Essentials, Linux &amp; AI evaluation practice</li>
+              <li>AWS Cloud Practitioner Essentials, Linux administration &amp; security fundamentals</li>
+              <li>AI infrastructure, evaluation &amp; multi-model reliability practice</li>
             </ul>
           </aside>
         </div>
       </div>
 
       {/* Floating Bottom Chapter Dock (Effortless chapter gliding while inside 2026 Wrapped) */}
-      <div className={styles.floatingDock} data-visible={dockVisible}>
+      <div
+        className={styles.floatingDock}
+        data-visible={dockVisible}
+        aria-hidden={!dockVisible}
+      >
         <div className={styles.dockPill}>
           <button
             type="button"
             className={styles.dockStep}
             aria-label="Previous chapter"
             disabled={activeChapterIdx === 0}
+            tabIndex={dockVisible ? 0 : -1}
             onClick={() => scrollToChapter(WRAPPED_CHAPTERS[activeChapterIdx - 1].id)}
           >
             ↑
           </button>
 
-          <nav className={styles.dockNav} aria-label="2026 Wrapped chapter navigation">
+          <nav ref={dockNavRef} className={styles.dockNav} aria-label="2026 Wrapped chapter navigation">
             {WRAPPED_CHAPTERS.map((chapter) => (
               <button
                 key={chapter.id}
                 type="button"
                 className={styles.dockItem}
                 data-active={activeChapter === chapter.id}
+                tabIndex={dockVisible ? 0 : -1}
                 onClick={() => scrollToChapter(chapter.id)}
               >
                 {chapter.short}
@@ -1090,6 +1140,7 @@ export default function BuildLog() {
             className={styles.dockStep}
             aria-label="Next chapter"
             disabled={activeChapterIdx >= WRAPPED_CHAPTERS.length - 1}
+            tabIndex={dockVisible ? 0 : -1}
             onClick={() => scrollToChapter(WRAPPED_CHAPTERS[activeChapterIdx + 1].id)}
           >
             ↓
@@ -1117,6 +1168,7 @@ export default function BuildLog() {
                 {activeCertificate.period} · GDG on Campus OAU
               </span>
               <button
+                ref={certCloseRef}
                 type="button"
                 className={styles.certModalClose}
                 onClick={() => setActiveCertificate(null)}
@@ -1129,8 +1181,9 @@ export default function BuildLog() {
               <Image
                 src={activeCertificate.certificatePreview}
                 alt="Builders Jam Hackathon 2026 Certificate of Participation for Samuel Oguntona"
-                width={1400}
-                height={1000}
+                width={1600}
+                height={1236}
+                sizes="92vw"
                 unoptimized
               />
             </div>
