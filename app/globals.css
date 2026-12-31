@@ -40,6 +40,11 @@
   --gutter: clamp(1.15rem, 4vw, 3rem);
   --section-space: clamp(3rem, 6vw, 5rem);
   --radius: 16px;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 150ms;
+  --duration-base: 220ms;
+  --duration-reveal: 540ms;
   --transition: 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -141,17 +146,22 @@ img {
 .text-link {
   display: inline-flex;
   align-items: center;
+  gap: 0.25em;
   min-height: 44px;
   border-bottom: 1px solid currentColor;
   padding: 0.4rem 0;
   font-size: 0.96rem;
   font-weight: 500;
-  transition: transform var(--transition), opacity var(--transition), border-color var(--transition);
+  transition: opacity var(--transition), border-color var(--transition), color var(--transition);
 }
 
 .text-link:hover {
   text-decoration: none;
   opacity: 0.86;
+}
+
+.link-arrow {
+  display: inline-block;
 }
 
 .button {
@@ -167,16 +177,12 @@ img {
   font-size: 0.96rem;
   font-weight: 550;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 8px 20px rgba(25, 30, 27, 0.14);
-  transition: transform var(--transition), background-color var(--transition), box-shadow var(--transition);
+  transition: background-color var(--transition), box-shadow var(--transition), border-color var(--transition);
 }
 
 .button:hover {
   background: var(--accent-hover);
   text-decoration: none;
-}
-
-.button:active {
-  transform: scale(0.98);
 }
 
 .technical {
@@ -249,23 +255,14 @@ img {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
-    scroll-behavior: auto !important;
+  html {
+    scroll-behavior: auto;
   }
 }
 
 .colour-sweep {
   display: inline;
-  background: linear-gradient(100deg, var(--ink) 25%, #3f6a53 44%, #9a533f 54%, var(--ink) 70%);
-  background-size: 250% 100%;
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
-  animation: headingColour 9s linear infinite;
+  color: var(--ink);
 }
 
 @keyframes headingColour {
@@ -279,13 +276,6 @@ img {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .colour-sweep {
-    background: none;
-    color: var(--ink);
-  }
-}
-
 @media (hover: hover) and (pointer: fine) {
   html[data-custom-cursor="true"],
   html[data-custom-cursor="true"] a,
@@ -296,20 +286,79 @@ img {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .colour-sweep {
+    background: linear-gradient(100deg, var(--ink) 25%, #3f6a53 44%, #9a533f 54%, var(--ink) 70%);
+    background-size: 250% 100%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    animation: headingColour 9s linear infinite;
+  }
+
   [data-reveal] {
-    transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.2, 0.75, 0.25, 1);
+    transition:
+      opacity var(--duration-reveal) var(--ease-out-quint) var(--reveal-delay, 0ms),
+      transform var(--duration-reveal) var(--ease-out-quint) var(--reveal-delay, 0ms);
   }
   [data-reveal="waiting"] {
     opacity: 0;
-    transform: translateY(18px);
+    transform: translateY(14px);
   }
   [data-reveal="visible"],
   [data-reveal]:focus-within {
     opacity: 1;
     transform: none;
   }
-  .text-link:hover,
+
+  .text-link {
+    transition:
+      transform var(--duration-fast) var(--ease-out-expo),
+      opacity var(--transition),
+      border-color var(--transition),
+      color var(--transition);
+  }
+  .text-link:hover {
+    transform: translateY(-1px);
+  }
+  .text-link:active {
+    transform: translateY(0) scale(0.985);
+  }
+
+  .button {
+    transition:
+      transform var(--duration-fast) var(--ease-out-expo),
+      background-color var(--transition),
+      box-shadow var(--transition),
+      border-color var(--transition);
+  }
   .button:hover {
     transform: translateY(-1px);
+  }
+  .button:active {
+    transform: scale(0.975);
+  }
+
+  .link-arrow {
+    transition: transform var(--duration-base) var(--ease-out-expo);
+  }
+  a:hover .link-arrow[data-dir="ne"],
+  button:hover .link-arrow[data-dir="ne"] {
+    transform: translate(2px, -2px);
+  }
+  a:hover .link-arrow[data-dir="down"],
+  button:hover .link-arrow[data-dir="down"] {
+    transform: translateY(2px);
+  }
+  a:hover .link-arrow[data-dir="right"],
+  button:hover .link-arrow[data-dir="right"] {
+    transform: translateX(2.5px);
+  }
+  a:hover .link-arrow[data-dir="left"],
+  button:hover .link-arrow[data-dir="left"] {
+    transform: translateX(-2.5px);
+  }
+  a:hover .link-arrow[data-dir="up"],
+  button:hover .link-arrow[data-dir="up"] {
+    transform: translateY(-2px);
   }
 }

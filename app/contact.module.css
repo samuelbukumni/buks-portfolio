@@ -91,15 +91,14 @@
   transition:
     border-color var(--transition),
     background-color var(--transition),
-    color var(--transition),
-    transform var(--transition);
+    color var(--transition);
 }
 
 .socials a::after {
   content: "↗";
   font-size: 0.85rem;
   color: #9ba397;
-  transition: color var(--transition), transform var(--transition);
+  transition: color var(--transition);
 }
 
 .socials a:hover {
@@ -107,16 +106,10 @@
   background: rgba(104, 238, 134, 0.08);
   color: #ffffff;
   text-decoration: none;
-  transform: translateY(-1px);
 }
 
 .socials a:hover::after {
   color: #68ee86;
-  transform: translate(2px, -2px);
-}
-
-.socials a:active {
-  transform: scale(0.98);
 }
 
 .form {
@@ -149,6 +142,18 @@
   background: rgba(255, 255, 255, 0.05);
   padding: 0.78rem 0.95rem;
   color: #f4f2ea;
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+.form input:hover,
+.form textarea:hover {
+  border-color: rgba(244, 242, 234, 0.24);
+}
+
+.form input:focus-visible,
+.form textarea:focus-visible {
+  border-color: rgba(104, 238, 134, 0.6);
+  background: rgba(255, 255, 255, 0.075);
 }
 
 .form button {
@@ -159,6 +164,42 @@
   font-size: 0.95rem;
   min-height: 1.5em;
   margin-top: 0.75rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .email {
+    transition:
+      color var(--transition),
+      border-color var(--transition),
+      transform var(--duration-fast) var(--ease-out-expo);
+  }
+  .email:hover {
+    transform: translateY(-1px);
+  }
+  .email:active {
+    transform: translateY(0) scale(0.985);
+  }
+  .socials a {
+    transition:
+      border-color var(--transition),
+      background-color var(--transition),
+      color var(--transition),
+      transform var(--duration-fast) var(--ease-out-expo);
+  }
+  .socials a::after {
+    transition:
+      color var(--transition),
+      transform var(--duration-base) var(--ease-out-expo);
+  }
+  .socials a:hover {
+    transform: translateY(-1.5px);
+  }
+  .socials a:hover::after {
+    transform: translate(2.5px, -2.5px);
+  }
+  .socials a:active {
+    transform: scale(0.975);
+  }
 }
 
 @media (max-width: 740px) {

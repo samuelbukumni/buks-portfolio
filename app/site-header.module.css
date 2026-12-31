@@ -61,8 +61,7 @@
   transition:
     background-color var(--transition),
     border-color var(--transition),
-    color var(--transition),
-    transform var(--transition);
+    color var(--transition);
 }
 
 .nav a:hover,
@@ -73,8 +72,23 @@
   text-decoration: none;
 }
 
-.nav a:active {
-  transform: scale(0.97);
+@media (prefers-reduced-motion: no-preference) {
+  .signature {
+    transition: opacity var(--transition), transform var(--duration-fast) var(--ease-out-expo);
+  }
+  .signature:active {
+    transform: scale(0.98);
+  }
+  .nav a {
+    transition:
+      background-color var(--transition),
+      border-color var(--transition),
+      color var(--transition),
+      transform var(--duration-fast) var(--ease-out-expo);
+  }
+  .nav a:active {
+    transform: scale(0.96);
+  }
 }
 
 .header :focus-visible {

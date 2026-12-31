@@ -44,7 +44,21 @@ export default function HeroPortrait() {
         </figure>
         <span className={styles.portraitClue} aria-hidden="true">
           <span className={styles.portraitClueDot} />
-          {revealed ? "Main portrait" : "Venture Built"}
+          <span>{revealed ? "Main portrait" : "Venture Built"}</span>
+          <svg
+            className={styles.portraitSwapIcon}
+            viewBox="0 0 16 16"
+            width="12"
+            height="12"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M11.5 3.5H4.5L6.5 1.5" />
+            <path d="M4.5 12.5H11.5L9.5 14.5" />
+          </svg>
         </span>
       </button>
     </div>

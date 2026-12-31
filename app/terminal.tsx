@@ -109,7 +109,7 @@ export default function Terminal() {
           aria-label="Terminal output"
         >
           {entries.map((entry, i) => (
-            <div key={i}>
+            <div key={i} className={styles.entry}>
               <p className={styles.prompt}>
                 buks {entry.path} $ {entry.command}
               </p>

@@ -177,9 +177,31 @@ export function BuildLogDial({
           <button
             type="button"
             className={styles.dialToggle}
+            data-paused={userPaused}
             onClick={() => setUserPaused((current) => !current)}
           >
-            {userPaused ? "Resume dial" : "Pause dial"}
+            <span className={styles.dialStateIcon} aria-hidden="true">
+              <svg
+                className={styles.dialIconPause}
+                viewBox="0 0 12 12"
+                width="10"
+                height="10"
+                fill="currentColor"
+              >
+                <rect x="2" y="1.5" width="2.6" height="9" rx="0.8" />
+                <rect x="7.4" y="1.5" width="2.6" height="9" rx="0.8" />
+              </svg>
+              <svg
+                className={styles.dialIconPlay}
+                viewBox="0 0 12 12"
+                width="10"
+                height="10"
+                fill="currentColor"
+              >
+                <path d="M3 1.75L10.25 6L3 10.25V1.75Z" />
+              </svg>
+            </span>
+            <span>{userPaused ? "Resume dial" : "Pause dial"}</span>
           </button>
         ) : null}
         {lockedTool ? (

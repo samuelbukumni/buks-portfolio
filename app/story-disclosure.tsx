@@ -45,12 +45,25 @@ export default function StoryDisclosure() {
   const words = useMemo(() => LEAD_TEXT.split(" "), []);
 
   useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (reduced.matches) return;
+    const motionOk = window.matchMedia("(prefers-reduced-motion: no-preference)");
+    const resetWords = () => {
+      wordRefs.current.forEach((span) => {
+        if (span) span.style.opacity = "";
+      });
+    };
+
+    if (!motionOk.matches) {
+      resetWords();
+      return;
+    }
 
     let frame = 0;
     const update = () => {
       frame = 0;
+      if (!motionOk.matches) {
+        resetWords();
+        return;
+      }
       const el = leadRef.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
@@ -74,10 +87,13 @@ export default function StoryDisclosure() {
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
+    motionOk.addEventListener("change", update);
     return () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
+      motionOk.removeEventListener("change", update);
       if (frame) window.cancelAnimationFrame(frame);
+      resetWords();
     };
   }, [words.length]);
 
@@ -110,30 +126,52 @@ export default function StoryDisclosure() {
         aria-controls="story-details-drawer"
         onClick={() => setOpen((current) => !current)}
       >
-        {open ? "Fold away the details −" : "Uncover the deeper story & stack +"}
+        <span>{open ? "Fold away the details" : "Uncover the deeper story & stack"}</span>
+        <span className={styles.toggleGlyph} data-open={open} aria-hidden="true">
+          <svg
+            viewBox="0 0 12 12"
+            width="11"
+            height="11"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          >
+            <line x1="2" y1="6" x2="10" y2="6" />
+            <line className={styles.toggleGlyphVertical} x1="6" y1="2" x2="6" y2="10" />
+          </svg>
+        </span>
       </button>
 
-      {open ? (
-        <div id="story-details-drawer" className={styles.storyDrawer}>
-          <p>
-            Working on offline assistants and multi-model discussions made me curious about
-            reliability, disagreement, permission boundaries, and where humans should stay in the
-            loop. Outside code, I enjoy music, space and science, and trying unfamiliar things.
-          </p>
-          <div className={styles.toolGroup}>
-            <h3>Technologies I work with</h3>
-            <ToolList items={technologies} label="Technologies I work with" />
-          </div>
-          <div className={styles.toolGroup}>
-            <h3>AI tools in my workflow</h3>
-            <ToolList items={aiTools} label="AI tools I use" />
-            <p className={styles.aiNote}>
-              For ideas, explanations, and a second pass on code. The decisions and responsibility
-              stay with me.
+      <div
+        id="story-details-drawer"
+        className={styles.storyDrawerWrap}
+        data-open={open}
+        aria-hidden={!open}
+        inert={!open}
+      >
+        <div className={styles.storyDrawerInner}>
+          <div className={styles.storyDrawer}>
+            <p>
+              Working on offline assistants and multi-model discussions made me curious about
+              reliability, disagreement, permission boundaries, and where humans should stay in the
+              loop. Outside code, I enjoy music, space and science, and trying unfamiliar things.
             </p>
+            <div className={styles.toolGroup}>
+              <h3>Technologies I work with</h3>
+              <ToolList items={technologies} label="Technologies I work with" />
+            </div>
+            <div className={styles.toolGroup}>
+              <h3>AI tools in my workflow</h3>
+              <ToolList items={aiTools} label="AI tools I use" />
+              <p className={styles.aiNote}>
+                For ideas, explanations, and a second pass on code. The decisions and responsibility
+                stay with me.
+              </p>
+            </div>
           </div>
         </div>
-      ) : null}
+      </div>
     </div>
   );
 }

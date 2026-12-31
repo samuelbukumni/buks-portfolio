@@ -78,6 +78,31 @@ const notes: ProjectNote[] = [
   },
 ];
 
+function renderLinkLabel(label?: string) {
+  if (!label) return null;
+  if (label.endsWith(" ↗")) {
+    return (
+      <>
+        <span>{label.slice(0, -2)}</span>
+        <span className="link-arrow" data-dir="ne" aria-hidden="true">
+          ↗
+        </span>
+      </>
+    );
+  }
+  if (label.endsWith(" ↓")) {
+    return (
+      <>
+        <span>{label.slice(0, -2)}</span>
+        <span className="link-arrow" data-dir="down" aria-hidden="true">
+          ↓
+        </span>
+      </>
+    );
+  }
+  return label;
+}
+
 export default function SelectedProjects() {
   return (
     <section id="work" className={styles.work} aria-labelledby="work-title">
@@ -122,10 +147,10 @@ export default function SelectedProjects() {
                 target="_blank"
                 rel="noreferrer"
               >
-                Visit The Middleman ↗
+                {renderLinkLabel("Visit The Middleman ↗")}
               </a>
               <a className="text-link" href="#wrapped-built">
-                Venture Built pitch notes ↓
+                {renderLinkLabel("Venture Built pitch notes ↓")}
               </a>
             </div>
           </div>
@@ -153,7 +178,7 @@ export default function SelectedProjects() {
                         target="_blank"
                         rel="noreferrer"
                       >
-                        {project.linkLabel}
+                        {renderLinkLabel(project.linkLabel)}
                       </a>
                     ) : null}
                     {project.secondaryHref ? (
@@ -163,7 +188,7 @@ export default function SelectedProjects() {
                         target="_blank"
                         rel="noreferrer"
                       >
-                        {project.secondaryLabel}
+                        {renderLinkLabel(project.secondaryLabel)}
                       </a>
                     ) : null}
                   </div>

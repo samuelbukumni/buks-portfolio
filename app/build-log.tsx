@@ -540,7 +540,7 @@ export default function BuildLog() {
             role="tabpanel"
             aria-labelledby={`month-tab-${activeMonth.id}`}
           >
-            <div>
+            <div key={activeMonth.id} className={styles.monthDetailInner}>
               <h4>
                 {activeMonth.month}: {activeMonth.headline}
               </h4>
@@ -555,7 +555,10 @@ export default function BuildLog() {
             className={styles.nextChapterBtn}
             onClick={() => scrollToChapter("wrapped-built")}
           >
-            Next: Chapter 02 · What I Built ↓
+            <span>Next: Chapter 02 · What I Built</span>
+            <span className="link-arrow" data-dir="down" aria-hidden="true">
+              ↓
+            </span>
           </button>
         </div>
       </div>
@@ -611,11 +614,27 @@ export default function BuildLog() {
             <button
               type="button"
               className={styles.sortBtn}
+              data-order={sortOrder}
               onClick={() =>
                 setSortOrder((prev) => (prev === "chronological" ? "latest" : "chronological"))
               }
             >
-              {sortOrder === "chronological" ? "May → Dec" : "Dec → May"}
+              <svg
+                className={styles.sortIcon}
+                viewBox="0 0 14 14"
+                width="12"
+                height="12"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M2.5 5H11.5L9 2.5" />
+                <path d="M11.5 9H2.5L5 11.5" />
+              </svg>
+              <span>{sortOrder === "chronological" ? "May → Dec" : "Dec → May"}</span>
             </button>
           </div>
         </div>
@@ -636,7 +655,10 @@ export default function BuildLog() {
                   disabled={activeCardIndex === 0}
                   aria-label="Previous milestone card"
                 >
-                  ← Prev
+                  <span className="link-arrow" data-dir="left" aria-hidden="true">
+                    ←
+                  </span>
+                  <span>Prev</span>
                 </button>
                 <button
                   type="button"
@@ -645,7 +667,10 @@ export default function BuildLog() {
                   disabled={activeCardIndex >= filteredTimeline.length - 1}
                   aria-label="Next milestone card"
                 >
-                  Next →
+                  <span>Next</span>
+                  <span className="link-arrow" data-dir="right" aria-hidden="true">
+                    →
+                  </span>
                 </button>
               </div>
             </div>
@@ -728,26 +753,49 @@ export default function BuildLog() {
                         type="button"
                         className={styles.notesToggle}
                         aria-expanded={isExpanded}
+                        aria-controls={`notes-drawer-${entry.id}`}
                         onClick={(event) => {
                           event.stopPropagation();
                           toggleExpandCard(entry.id);
                         }}
                       >
-                        {isExpanded ? "Hide build notes" : "Read contribution & takeaway"}
+                        <span>{isExpanded ? "Hide build notes" : "Read contribution & takeaway"}</span>
+                        <span className={styles.notesGlyph} data-open={isExpanded} aria-hidden="true">
+                          <svg
+                            viewBox="0 0 12 12"
+                            width="10"
+                            height="10"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.6"
+                            strokeLinecap="round"
+                          >
+                            <line x1="2" y1="6" x2="10" y2="6" />
+                            <line className={styles.notesGlyphVertical} x1="6" y1="2" x2="6" y2="10" />
+                          </svg>
+                        </span>
                       </button>
 
-                      {isExpanded ? (
-                        <div className={styles.notesDrawer}>
-                          <p className={styles.entryContribution}>
-                            <strong>Contribution:</strong> {entry.contribution}
-                          </p>
-                          {entry.lesson ? (
-                            <p className={styles.entryLesson}>
-                              <strong>Key takeaway:</strong> {entry.lesson}
+                      <div
+                        id={`notes-drawer-${entry.id}`}
+                        className={styles.notesDrawerWrap}
+                        data-open={isExpanded}
+                        aria-hidden={!isExpanded}
+                        inert={!isExpanded}
+                      >
+                        <div className={styles.notesDrawerInner}>
+                          <div className={styles.notesDrawer}>
+                            <p className={styles.entryContribution}>
+                              <strong>Contribution:</strong> {entry.contribution}
                             </p>
-                          ) : null}
+                            {entry.lesson ? (
+                              <p className={styles.entryLesson}>
+                                <strong>Key takeaway:</strong> {entry.lesson}
+                              </p>
+                            ) : null}
+                          </div>
                         </div>
-                      ) : null}
+                      </div>
 
                       <div className={styles.entryFooter}>
                         <ul className={styles.stackList} aria-label="Technologies">
@@ -808,7 +856,7 @@ export default function BuildLog() {
                   className={styles.timelineItem}
                   data-status={entry.status}
                   data-wrapped-reveal="visible"
-                  style={{ "--stagger": Math.min(idx, 5) } as CSSProperties}
+                  style={{ "--stagger": Math.min(idx, 3) } as CSSProperties}
                 >
                   <span className={styles.timelineDot} aria-hidden="true" />
                   <article className={styles.entryCard}>
@@ -909,7 +957,10 @@ export default function BuildLog() {
             className={styles.nextChapterBtn}
             onClick={() => scrollToChapter("wrapped-explored")}
           >
-            Next: Chapter 03 · What I Explored ↓
+            <span>Next: Chapter 03 · What I Explored</span>
+            <span className="link-arrow" data-dir="down" aria-hidden="true">
+              ↓
+            </span>
           </button>
         </div>
       </div>
@@ -951,7 +1002,7 @@ export default function BuildLog() {
                 className={styles.exploredCard}
                 data-ember={item.emberTheme ? "true" : undefined}
                 data-wrapped-reveal="visible"
-                style={{ "--stagger": Math.min(idx, 4) } as CSSProperties}
+                style={{ "--stagger": Math.min(idx, 3) } as CSSProperties}
               >
                 <div>
                   <div className={styles.exploredCardTop}>
@@ -998,7 +1049,10 @@ export default function BuildLog() {
                           rel="noreferrer"
                           className={styles.certSecondaryLink}
                         >
-                          Open PDF ↗
+                          <span>Open PDF</span>
+                          <span className="link-arrow" data-dir="ne" aria-hidden="true">
+                            ↗
+                          </span>
                         </a>
                       </div>
                     </div>
@@ -1032,7 +1086,10 @@ export default function BuildLog() {
               className={styles.nextChapterBtn}
               onClick={() => scrollToChapter("wrapped-learned")}
             >
-              Next: Chapter 04 · What I Learned ↓
+              <span>Next: Chapter 04 · What I Learned</span>
+              <span className="link-arrow" data-dir="down" aria-hidden="true">
+                ↓
+              </span>
             </button>
           </div>
         </div>
@@ -1058,7 +1115,7 @@ export default function BuildLog() {
                 key={lesson.id}
                 className={styles.lessonRow}
                 data-wrapped-reveal="visible"
-                style={{ "--stagger": idx } as CSSProperties}
+                style={{ "--stagger": Math.min(idx, 3) } as CSSProperties}
               >
                 <span className={styles.lessonNum}>{lesson.number}</span>
                 <div>
@@ -1117,7 +1174,9 @@ export default function BuildLog() {
             tabIndex={dockVisible ? 0 : -1}
             onClick={() => scrollToChapter(WRAPPED_CHAPTERS[activeChapterIdx - 1].id)}
           >
-            ↑
+            <span className="link-arrow" data-dir="up" aria-hidden="true">
+              ↑
+            </span>
           </button>
 
           <nav ref={dockNavRef} className={styles.dockNav} aria-label="2026 Wrapped chapter navigation">
@@ -1143,7 +1202,9 @@ export default function BuildLog() {
             tabIndex={dockVisible ? 0 : -1}
             onClick={() => scrollToChapter(WRAPPED_CHAPTERS[activeChapterIdx + 1].id)}
           >
-            ↓
+            <span className="link-arrow" data-dir="down" aria-hidden="true">
+              ↓
+            </span>
           </button>
         </div>
       </div>
@@ -1203,7 +1264,10 @@ export default function BuildLog() {
                 rel="noreferrer"
                 className={styles.certPrimaryBtn}
               >
-                Open / Download PDF ↗
+                <span>Open / Download PDF</span>
+                <span className="link-arrow" data-dir="ne" aria-hidden="true">
+                  ↗
+                </span>
               </a>
             </div>
           </div>

@@ -14,21 +14,35 @@ export default function HomeHero() {
   const lineTwoRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (reduced.matches) return;
+    const motionOk = window.matchMedia("(prefers-reduced-motion: no-preference)");
+    const wideViewport = window.matchMedia("(min-width: 721px)");
+
+    const resetTransform = () => {
+      if (lineOneRef.current) lineOneRef.current.style.transform = "";
+      if (lineTwoRef.current) lineTwoRef.current.style.transform = "";
+    };
+
+    if (!motionOk.matches) {
+      resetTransform();
+      return;
+    }
 
     let frame = 0;
     const update = () => {
       frame = 0;
+      if (!motionOk.matches || !wideViewport.matches) {
+        resetTransform();
+        return;
+      }
       const hero = heroRef.current;
       if (!hero) return;
       const rect = hero.getBoundingClientRect();
       const progress = Math.max(0, Math.min(1, -rect.top / Math.max(1, rect.height)));
       if (lineOneRef.current) {
-        lineOneRef.current.style.transform = `translate3d(${(-progress * 32).toFixed(1)}px, 0, 0)`;
+        lineOneRef.current.style.transform = `translate3d(${(-progress * 16).toFixed(1)}px, 0, 0)`;
       }
       if (lineTwoRef.current) {
-        lineTwoRef.current.style.transform = `translate3d(${(progress * 32).toFixed(1)}px, 0, 0)`;
+        lineTwoRef.current.style.transform = `translate3d(${(progress * 16).toFixed(1)}px, 0, 0)`;
       }
     };
 
@@ -38,9 +52,14 @@ export default function HomeHero() {
 
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
+    motionOk.addEventListener("change", update);
+    wideViewport.addEventListener("change", update);
     return () => {
       window.removeEventListener("scroll", onScroll);
+      motionOk.removeEventListener("change", update);
+      wideViewport.removeEventListener("change", update);
       if (frame) window.cancelAnimationFrame(frame);
+      resetTransform();
     };
   }, []);
 
@@ -89,7 +108,10 @@ export default function HomeHero() {
                 See my projects
               </a>
               <a className={styles.ctaSecondary} href="#build-log">
-                2026 Wrapped ↓
+                <span>2026 Wrapped</span>
+                <span className="link-arrow" data-dir="down" aria-hidden="true">
+                  ↓
+                </span>
               </a>
             </div>
           </div>
