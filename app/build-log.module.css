@@ -28,7 +28,12 @@
   background: linear-gradient(90deg, #68ee86 0%, #416c55 50%, #9a533f 100%);
   transform-origin: 0 50%;
   transform: scaleX(var(--wrapped-progress, 0));
-  transition: transform 80ms linear;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .progressFill {
+    transition: transform 80ms linear;
+  }
 }
 
 /* Opening Chapter: Dark Editorial Stage */
@@ -106,13 +111,12 @@
   color: #181a17;
   font-weight: 600;
   font-size: 0.95rem;
-  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), background-color 200ms ease, box-shadow 200ms ease;
+  transition: background-color 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
 }
 
 .openingCta:hover {
   background: #68ee86;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 12px 28px rgba(104, 238, 134, 0.25);
-  transform: translateY(-2px);
 }
 
 .openingGhost {
@@ -233,7 +237,7 @@
   box-shadow: 0 8px 20px #0000004d, inset 0 1px 0 #ffffff18;
   display: grid;
   place-items: center;
-  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms ease, box-shadow 220ms ease;
+  transition: border-color 180ms ease, box-shadow 220ms ease;
 }
 
 .medallionInner {
@@ -267,10 +271,35 @@
 .medallion[data-active="true"] {
   border-color: #68ee86;
   box-shadow: 0 0 0 3px #68ee8624, 0 12px 24px #00000066;
-  transform: scale(1.12);
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .openingCta {
+    transition:
+      transform var(--duration-fast) var(--ease-out-expo),
+      background-color 200ms ease,
+      box-shadow 200ms ease,
+      border-color 200ms ease;
+  }
+  .openingCta:hover {
+    transform: translateY(-1.5px);
+  }
+  .openingCta:active {
+    transform: scale(0.975);
+  }
+  .medallion {
+    transition:
+      transform 220ms var(--ease-out-expo),
+      border-color 180ms ease,
+      box-shadow 220ms ease;
+  }
+  .medallion:hover,
+  .medallion[data-active="true"] {
+    transform: scale(1.1);
+  }
+  .medallion:active {
+    transform: scale(1.03);
+  }
   .dialOrbitOuter {
     animation: dialSpinCW 54s linear infinite;
   }
@@ -377,6 +406,9 @@
 
 .dialToggle,
 .dialReset {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
   min-height: 44px;
   padding: 0.4rem 1rem;
   border-radius: 999px;
@@ -391,6 +423,71 @@
 .dialReset:hover {
   border-color: #68ee86;
   color: #fff;
+}
+
+.dialStateIcon {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+.dialIconPause,
+.dialIconPlay {
+  grid-area: 1 / 1;
+  transition: opacity var(--duration-base) ease;
+}
+
+.dialIconPause {
+  opacity: 0.9;
+}
+
+.dialIconPlay {
+  opacity: 0;
+}
+
+.dialToggle[data-paused="true"] .dialIconPause {
+  opacity: 0;
+}
+
+.dialToggle[data-paused="true"] .dialIconPlay {
+  opacity: 0.95;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dialToggle,
+  .dialReset {
+    transition:
+      border-color 180ms ease,
+      color 180ms ease,
+      background-color 180ms ease,
+      transform var(--duration-fast) var(--ease-out-expo);
+  }
+  .dialToggle:active,
+  .dialReset:active {
+    transform: scale(0.965);
+  }
+  .dialIconPause,
+  .dialIconPlay {
+    transition:
+      opacity var(--duration-base) var(--ease-out-expo),
+      transform var(--duration-base) var(--ease-out-expo),
+      filter var(--duration-base) var(--ease-out-expo);
+  }
+  .dialIconPlay {
+    transform: scale(0.72);
+    filter: blur(1px);
+  }
+  .dialToggle[data-paused="true"] .dialIconPause {
+    transform: scale(0.72);
+    filter: blur(1px);
+  }
+  .dialToggle[data-paused="true"] .dialIconPlay {
+    transform: scale(1);
+    filter: blur(0);
+  }
 }
 
 @media (max-width: 900px) {
@@ -474,6 +571,9 @@
 }
 
 .nextChapterBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
   min-height: 44px;
   padding: 0.45rem 0.95rem;
   border-radius: 999px;
@@ -482,14 +582,29 @@
   color: var(--ink);
   font-size: 0.86rem;
   font-weight: 550;
-  transition: transform 200ms ease, border-color 180ms ease, background-color 180ms ease;
+  transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease;
 }
 
 .nextChapterBtn:hover {
   border-color: var(--ink);
   background: #222221;
   color: #f7f5ee;
-  transform: translateY(-1px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nextChapterBtn {
+    transition:
+      transform var(--duration-fast) var(--ease-out-expo),
+      border-color 180ms ease,
+      background-color 180ms ease,
+      color 180ms ease;
+  }
+  .nextChapterBtn:hover {
+    transform: translateY(-1px);
+  }
+  .nextChapterBtn:active {
+    transform: scale(0.975);
+  }
 }
 
 @media (max-width: 780px) {
@@ -649,6 +764,21 @@
   border-top: 1px solid var(--border);
 }
 
+.monthDetailInner {
+  min-width: 0;
+}
+
+@keyframes panelFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .monthDetail h4 {
   font-size: 1.05rem;
   font-weight: 650;
@@ -700,12 +830,11 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
   color: var(--ink);
   font-size: 0.84rem;
-  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 180ms ease;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
 }
 
 .filterBtn:hover {
   border-color: var(--ink);
-  transform: translateY(-1px);
 }
 
 .filterBtn[aria-pressed="true"] {
@@ -750,6 +879,9 @@
 }
 
 .sortBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
   min-height: 44px;
   padding: 0.42rem 1rem;
   border-radius: 999px;
@@ -758,10 +890,17 @@
   color: var(--ink);
   font-size: 0.82rem;
   font-family: monospace;
+  transition: background-color 180ms ease, border-color 180ms ease;
 }
 
 .sortBtn:hover {
   background: #e7e5dc;
+  border-color: var(--ink);
+}
+
+.sortIcon {
+  flex-shrink: 0;
+  opacity: 0.75;
 }
 
 /* Horizontal Story Deck */
@@ -797,6 +936,9 @@
 }
 
 .deckArrowBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
   min-height: 44px;
   padding: 0.45rem 0.95rem;
   border-radius: 999px;
@@ -846,14 +988,65 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  transition:
-    transform 360ms cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 320ms ease,
-    border-color 220ms ease,
-    box-shadow 360ms ease;
+  transition: border-color 220ms ease, box-shadow 260ms ease;
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .monthDetailInner {
+    animation: panelFadeIn 200ms var(--ease-out-expo) both;
+  }
+  .monthTab {
+    transition:
+      border-color 180ms ease,
+      background-color 180ms ease,
+      color 180ms ease,
+      transform var(--duration-fast) var(--ease-out-expo);
+  }
+  .monthTab:active {
+    transform: scale(0.98);
+  }
+  .filterBtn {
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease,
+      color 180ms ease,
+      transform var(--duration-fast) var(--ease-out-expo);
+  }
+  .filterBtn:hover {
+    transform: translateY(-1px);
+  }
+  .filterBtn:active {
+    transform: scale(0.97);
+  }
+  .viewToggleBtn,
+  .sortBtn,
+  .deckArrowBtn,
+  .scrubberTick {
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease,
+      color 180ms ease,
+      transform var(--duration-fast) var(--ease-out-expo);
+  }
+  .viewToggleBtn:active,
+  .sortBtn:active,
+  .deckArrowBtn:active:not(:disabled),
+  .scrubberTick:active {
+    transform: scale(0.965);
+  }
+  .sortIcon {
+    transition: transform 280ms var(--ease-out-expo), opacity 180ms ease;
+  }
+  .sortBtn[data-order="latest"] .sortIcon {
+    transform: rotate(180deg);
+  }
+  .storyCard {
+    transition:
+      transform 360ms var(--ease-out-expo),
+      opacity 320ms ease,
+      border-color 220ms ease,
+      box-shadow 360ms ease;
+  }
   .storyCard[data-active="false"] {
     transform: scale(0.96);
     opacity: 0.72;
@@ -1003,6 +1196,9 @@
 }
 
 .notesToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   align-self: flex-start;
   min-height: 46px;
   padding: 0.45rem 1.1rem;
@@ -1013,7 +1209,7 @@
   color: var(--ink);
   font-size: 0.85rem;
   font-weight: 550;
-  transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
+  transition: border-color 180ms ease, background-color 180ms ease;
 }
 
 .notesToggle:hover {
@@ -1021,10 +1217,78 @@
   background: #e9e7de;
 }
 
+.notesGlyph {
+  display: inline-grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.notesGlyphVertical {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity var(--duration-base) ease;
+}
+
+.notesGlyph[data-open="true"] .notesGlyphVertical {
+  opacity: 0;
+}
+
+.notesDrawerWrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.notesDrawerWrap[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+}
+
+.notesDrawerInner {
+  overflow: hidden;
+  min-height: 0;
+}
+
 .notesDrawer {
   margin-bottom: 1rem;
-  padding-top: 0.4rem;
+  padding-top: 0.55rem;
   border-top: 1px dashed var(--border);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .notesToggle {
+    transition:
+      border-color 180ms ease,
+      background-color 180ms ease,
+      transform var(--duration-fast) var(--ease-out-expo);
+  }
+  .notesToggle:active {
+    transform: scale(0.975);
+  }
+  .notesGlyphVertical {
+    transition:
+      transform 240ms var(--ease-out-expo),
+      opacity var(--duration-base) ease;
+  }
+  .notesGlyph[data-open="true"] .notesGlyphVertical {
+    transform: rotate(90deg);
+  }
+  .notesDrawerWrap {
+    transition:
+      grid-template-rows 320ms var(--ease-out-expo),
+      opacity 220ms ease,
+      visibility 0s linear 320ms;
+  }
+  .notesDrawerWrap[data-open="true"] {
+    transition:
+      grid-template-rows 340ms var(--ease-out-expo),
+      opacity 260ms ease 30ms,
+      visibility 0s;
+  }
 }
 
 /* Interactive Date Scrubber Strip */
@@ -1103,7 +1367,12 @@
   background: #416c55;
   transform-origin: 50% 0;
   transform: scaleY(var(--timeline-fill, 1));
-  transition: transform 120ms linear;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .timelineRailFill {
+    transition: transform 120ms linear;
+  }
 }
 
 .timelineList {
@@ -1701,15 +1970,14 @@
   left: 50%;
   bottom: 0.9rem;
   z-index: 45;
-  transform: translate(-50%, 24px);
+  transform: translateX(-50%);
   opacity: 0;
   pointer-events: none;
   max-width: calc(100vw - 1rem);
-  transition: opacity 240ms ease, transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 220ms ease;
 }
 
 .floatingDock[data-visible="true"] {
-  transform: translate(-50%, 0);
   opacity: 1;
   pointer-events: auto;
 }
@@ -1793,20 +2061,36 @@
 
 /* Scroll-triggered & CSS Scroll-Driven Animations */
 @media (prefers-reduced-motion: no-preference) {
+  .floatingDock {
+    transform: translate(-50%, 16px);
+    transition: opacity 220ms ease, transform 280ms var(--ease-out-expo);
+  }
+  .floatingDock[data-visible="true"] {
+    transform: translate(-50%, 0);
+  }
+  .dockStep,
+  .dockItem {
+    transition:
+      background-color 160ms ease,
+      color 160ms ease,
+      transform var(--duration-fast) var(--ease-out-expo);
+  }
+  .dockStep:active:not(:disabled),
+  .dockItem:active {
+    transform: scale(0.94);
+  }
+
   .wrapped [data-wrapped-reveal="waiting"] {
     opacity: 0;
-    transform: translateY(18px);
-    clip-path: inset(0 0 8% 0);
+    transform: translateY(14px);
   }
 
   .wrapped [data-wrapped-reveal="visible"] {
     opacity: 1;
     transform: translateY(0);
-    clip-path: inset(0 0 0 0);
     transition:
-      opacity 580ms cubic-bezier(0.16, 1, 0.3, 1),
-      transform 620ms cubic-bezier(0.16, 1, 0.3, 1),
-      clip-path 620ms cubic-bezier(0.16, 1, 0.3, 1);
+      opacity 520ms var(--ease-out-quint),
+      transform 560ms var(--ease-out-quint);
     transition-delay: calc(var(--stagger, 0) * 45ms);
   }
 
@@ -1823,24 +2107,11 @@
 @keyframes editorialArrive {
   from {
     opacity: 0.35;
-    transform: translateY(16px);
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .progressFill,
-  .timelineRailFill,
-  .storyCard,
-  .floatingDock,
-  .signatureTrigger,
-  .signatureViewport img,
-  .lightboxFrame {
-    transition: none !important;
-    animation: none !important;
   }
 }
 
@@ -1894,16 +2165,12 @@
   color: #f4f4ec;
   text-align: left;
   box-shadow: 0 14px 30px #00000045, inset 0 0 0 1px #d6cbb31f;
-  transition:
-    transform 260ms cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 220ms ease,
-    box-shadow 260ms ease;
+  transition: border-color 220ms ease, box-shadow 260ms ease;
 }
 
 .signatureTrigger:hover {
   border-color: #68ee86;
   box-shadow: 0 16px 34px #00000052, 0 0 0 1px #68ee8644;
-  transform: translateY(-2px);
 }
 
 .signatureTrigger:focus-visible {
@@ -1995,7 +2262,7 @@
   height: 250px;
   object-fit: cover;
   filter: sepia(0.24) contrast(1.06) brightness(0.94) saturate(0.84);
-  transition: transform 420ms cubic-bezier(0.16, 1, 0.3, 1), filter 360ms ease;
+  transition: filter 320ms ease;
 }
 
 .signatureFrame[data-priority="primary"] .signatureViewport img {
@@ -2003,7 +2270,6 @@
 }
 
 .signatureTrigger:hover .signatureViewport img {
-  transform: scale(1.03);
   filter: sepia(0.08) contrast(1.04) brightness(0.99) saturate(0.96);
 }
 
@@ -2044,7 +2310,6 @@
   place-items: center;
   padding: clamp(1rem, 3vw, 2.5rem);
   cursor: zoom-out;
-  animation: lightboxFade 200ms ease both;
 }
 
 @keyframes lightboxFade {
@@ -2067,13 +2332,12 @@
   color: #f4f4ec;
   cursor: default;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 32px 80px #00000099;
-  animation: lightboxPop 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes lightboxPop {
   from {
     opacity: 0;
-    transform: scale(0.94) translateY(10px);
+    transform: scale(0.95) translateY(8px);
   }
   to {
     opacity: 1;
@@ -2251,12 +2515,11 @@
   background: #f4f2ea;
   overflow: hidden;
   cursor: zoom-in;
-  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms ease;
+  transition: border-color 180ms ease;
 }
 
 .certPreviewBtn:hover {
   border-color: #e9531c;
-  transform: translateY(-2px);
 }
 
 .certPreviewBtn:focus-visible {
@@ -2282,6 +2545,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.38rem;
   min-height: 44px;
   padding: 0.48rem 1.15rem;
   border: 1px solid rgba(255, 255, 255, 0.16);
@@ -2292,13 +2556,12 @@
   font-size: 0.86rem;
   font-weight: 600;
   text-decoration: none;
-  transition: background-color 180ms ease, transform 180ms ease;
+  transition: background-color 180ms ease;
 }
 
 .certPrimaryBtn:hover {
   background: #9e310a;
   text-decoration: none;
-  transform: translateY(-1px);
 }
 
 .certPrimaryBtn:focus-visible {
@@ -2310,6 +2573,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.35rem;
   min-height: 44px;
   padding: 0.45rem 1.05rem;
   border-radius: 999px;
@@ -2339,7 +2603,6 @@
   place-items: center;
   padding: clamp(1rem, 3vw, 2rem);
   cursor: zoom-out;
-  animation: lightboxFade 200ms ease both;
 }
 
 .certModalFrame {
@@ -2357,7 +2620,6 @@
   color: #f4f2ea;
   cursor: default;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 32px 80px rgba(0, 0, 0, 0.75);
-  animation: lightboxPop 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .certModalTop {
@@ -2437,19 +2699,88 @@
   margin: 0;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .signatureTrigger {
+    transition:
+      transform 260ms var(--ease-out-expo),
+      border-color 220ms ease,
+      box-shadow 260ms ease;
+  }
+  .signatureTrigger:hover {
+    transform: translateY(-2px);
+  }
+  .signatureTrigger:active {
+    transform: translateY(0) scale(0.99);
+  }
+  .frameCornerTL,
+  .frameCornerTR,
+  .frameCornerBL,
+  .frameCornerBR {
+    transition:
+      border-color 200ms ease,
+      transform 240ms var(--ease-out-expo);
+  }
+  .signatureTrigger:hover .frameCornerTL {
+    transform: translate(-2px, -2px);
+  }
+  .signatureTrigger:hover .frameCornerTR {
+    transform: translate(2px, -2px);
+  }
+  .signatureTrigger:hover .frameCornerBL {
+    transform: translate(-2px, 2px);
+  }
+  .signatureTrigger:hover .frameCornerBR {
+    transform: translate(2px, 2px);
+  }
+  .signatureViewport img {
+    transition: transform 420ms var(--ease-out-quint), filter 340ms ease;
+  }
+  .signatureTrigger:hover .signatureViewport img {
+    transform: scale(1.025);
+  }
+
+  .lightboxBackdrop,
+  .certModalBackdrop {
+    animation: lightboxFade 180ms ease both;
+  }
+  .lightboxFrame,
+  .certModalFrame {
+    animation: lightboxPop 260ms var(--ease-out-expo) both;
+  }
+
+  .certPreviewBtn {
+    transition: transform 220ms var(--ease-out-expo), border-color 180ms ease;
+  }
+  .certPreviewBtn:hover {
+    transform: translateY(-2px);
+  }
+  .certPreviewBtn:active {
+    transform: translateY(0) scale(0.99);
+  }
+  .certPrimaryBtn,
+  .certSecondaryLink,
+  .lightboxClose,
+  .certModalClose {
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease,
+      color 180ms ease,
+      transform var(--duration-fast) var(--ease-out-expo);
+  }
+  .certPrimaryBtn:hover {
+    transform: translateY(-1px);
+  }
+  .certPrimaryBtn:active,
+  .certSecondaryLink:active,
+  .lightboxClose:active,
+  .certModalClose:active {
+    transform: scale(0.975);
+  }
+}
+
 @media (max-width: 520px) {
   .certMeta div {
     grid-template-columns: 1fr;
     gap: 0.15rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .certPreviewBtn,
-  .certPrimaryBtn,
-  .certModalFrame,
-  .certModalBackdrop {
-    transition: none !important;
-    animation: none !important;
   }
 }

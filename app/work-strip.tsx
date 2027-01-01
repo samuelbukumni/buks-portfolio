@@ -19,10 +19,37 @@ export default function WorkStrip() {
     <div className={styles.strip} data-paused={paused}>
       <div className={styles.label}>
         <span className={styles.labelText}>
-          On my workbench · <span className={styles.pauseHint}>{paused ? "Paused" : "Click strip to pause"}</span>
+          <span>On my workbench · </span>
+          <span className={styles.pauseHint}>
+            <span className={styles.stateIcon} aria-hidden="true">
+              <svg
+                className={styles.iconPause}
+                viewBox="0 0 12 12"
+                width="10"
+                height="10"
+                fill="currentColor"
+              >
+                <rect x="2" y="1.5" width="2.6" height="9" rx="0.8" />
+                <rect x="7.4" y="1.5" width="2.6" height="9" rx="0.8" />
+              </svg>
+              <svg
+                className={styles.iconPlay}
+                viewBox="0 0 12 12"
+                width="10"
+                height="10"
+                fill="currentColor"
+              >
+                <path d="M3 1.75L10.25 6L3 10.25V1.75Z" />
+              </svg>
+            </span>
+            <span>{paused ? "Paused" : "Click strip to pause"}</span>
+          </span>
         </span>
         <a href="#build-log" className={styles.wrappedEntry}>
-          2026 Wrapped · Build Log ↓
+          <span>2026 Wrapped · Build Log</span>
+          <span className="link-arrow" data-dir="down" aria-hidden="true">
+            ↓
+          </span>
         </a>
       </div>
       <button

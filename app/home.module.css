@@ -50,6 +50,7 @@
 .storyToggle {
   display: inline-flex;
   align-items: center;
+  gap: 0.55rem;
   min-height: 44px;
   padding: 0.52rem 1.25rem;
   margin: 0.5rem 0 0;
@@ -67,17 +68,48 @@
   transition:
     border-color var(--transition),
     background-color var(--transition),
-    transform var(--transition);
+    color var(--transition);
 }
 
 .storyToggle:hover {
   border-color: #68ee86;
   background: rgba(50, 68, 56, 0.78);
-  transform: translateY(-1px);
 }
 
-.storyToggle:active {
-  transform: scale(0.98);
+.toggleGlyph {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.toggleGlyphVertical {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity var(--duration-base) ease;
+}
+
+.toggleGlyph[data-open="true"] .toggleGlyphVertical {
+  opacity: 0;
+}
+
+.storyDrawerWrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.storyDrawerWrap[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+}
+
+.storyDrawerInner {
+  overflow: hidden;
+  min-height: 0;
 }
 
 .storyDrawer {
@@ -155,10 +187,6 @@
   padding: 0 var(--gutter);
 }
 
-.scrubWord {
-  transition: opacity 180ms linear;
-}
-
 .storyMeet {
   overflow: hidden;
 }
@@ -166,37 +194,63 @@
 .meetLeft,
 .meetRight {
   display: block;
-  transition:
-    transform 0.8s cubic-bezier(0.19, 1, 0.22, 1),
-    opacity 0.65s ease;
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .scrubWord {
+    transition: opacity 180ms linear;
+  }
+  .storyToggle {
+    transition:
+      border-color var(--transition),
+      background-color var(--transition),
+      color var(--transition),
+      transform var(--duration-fast) var(--ease-out-expo);
+  }
+  .storyToggle:hover {
+    transform: translateY(-1px);
+  }
+  .storyToggle:active {
+    transform: scale(0.975);
+  }
+  .toggleGlyphVertical {
+    transition:
+      transform 260ms var(--ease-out-expo),
+      opacity var(--duration-base) ease;
+  }
+  .toggleGlyph[data-open="true"] .toggleGlyphVertical {
+    transform: rotate(90deg);
+  }
+  .storyDrawerWrap {
+    transition:
+      grid-template-rows 340ms var(--ease-out-expo),
+      opacity 240ms ease,
+      visibility 0s linear 340ms;
+  }
+  .storyDrawerWrap[data-open="true"] {
+    transition:
+      grid-template-rows 360ms var(--ease-out-expo),
+      opacity 280ms ease 40ms,
+      visibility 0s;
+  }
+  .meetLeft,
+  .meetRight {
+    transition:
+      transform 680ms var(--ease-out-quint),
+      opacity 540ms ease;
+  }
   .story > div[data-reveal="waiting"] .meetLeft {
     opacity: 0;
-    transform: translateX(-44px);
+    transform: translateX(-24px);
   }
   .story > div[data-reveal="waiting"] .meetRight {
     opacity: 0;
-    transform: translateX(44px);
+    transform: translateX(24px);
   }
   .story > div[data-reveal="visible"] .meetLeft,
   .story > div[data-reveal="visible"] .meetRight {
     opacity: 1;
     transform: translateX(0);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .scrubWord {
-    opacity: 1 !important;
-    transition: none;
-  }
-  .meetLeft,
-  .meetRight {
-    transform: none;
-    opacity: 1;
-    transition: none;
   }
 }
 

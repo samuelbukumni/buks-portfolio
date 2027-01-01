@@ -102,19 +102,14 @@
   height: 9px;
   border-radius: 50%;
   background: #ec756b;
-  animation: signalBlink 3.7s ease-in-out infinite;
 }
 
 .lights i:nth-child(2) {
   background: #e8bd62;
-  animation-duration: 5.1s;
-  animation-delay: -1.8s;
 }
 
 .lights i:nth-child(3) {
   background: #76cc90;
-  animation-duration: 4.3s;
-  animation-delay: -0.7s;
 }
 
 @keyframes signalBlink {
@@ -129,12 +124,27 @@
   }
 }
 
+@keyframes terminalEntryIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .output {
   height: 300px;
   overflow: auto;
   scrollbar-gutter: stable;
   padding: 1.35rem;
   font-size: 0.94rem;
+}
+
+.entry {
+  min-width: 0;
 }
 
 .output pre {
@@ -203,8 +213,7 @@
   transition:
     background-color var(--transition),
     border-color var(--transition),
-    color var(--transition),
-    transform var(--transition);
+    color var(--transition);
 }
 
 .command button:hover,
@@ -212,11 +221,6 @@
   background: #194728;
   border-color: #68ee86;
   color: #ffffff;
-}
-
-.command button:active,
-.suggestions button:active {
-  transform: scale(0.97);
 }
 
 .suggestions {
@@ -233,6 +237,39 @@
   background: #2e5938;
   margin: 0 0.2rem;
   flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lights i {
+    animation: signalBlink 3.7s ease-in-out infinite;
+  }
+  .lights i:nth-child(2) {
+    animation-duration: 5.1s;
+    animation-delay: -1.8s;
+  }
+  .lights i:nth-child(3) {
+    animation-duration: 4.3s;
+    animation-delay: -0.7s;
+  }
+  .entry {
+    animation: terminalEntryIn 180ms var(--ease-out-expo) both;
+  }
+  .command button,
+  .suggestions button {
+    transition:
+      background-color var(--transition),
+      border-color var(--transition),
+      color var(--transition),
+      transform var(--duration-fast) var(--ease-out-expo);
+  }
+  .command button:hover,
+  .suggestions button:hover {
+    transform: translateY(-1px);
+  }
+  .command button:active,
+  .suggestions button:active {
+    transform: scale(0.96);
+  }
 }
 
 @media (max-width: 920px) {
@@ -266,11 +303,5 @@
   .suggestions button {
     flex: 0 0 auto;
     white-space: nowrap;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .lights i {
-    animation: none;
   }
 }

@@ -57,6 +57,14 @@
     inset 0 1px 0 rgba(255, 255, 255, 0.6),
     0 12px 28px rgba(30, 33, 30, 0.08);
   overflow: hidden;
+  transition: box-shadow 320ms ease, border-color 240ms ease;
+}
+
+.middleman:hover .capture {
+  border-color: rgba(90, 66, 44, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    0 16px 34px rgba(30, 33, 30, 0.12);
 }
 
 .capture img {
@@ -68,11 +76,15 @@
   border-radius: 10px;
   outline: 1px solid rgba(0, 0, 0, 0.1);
   outline-offset: -1px;
-  transition: transform 0.75s cubic-bezier(0.19, 1, 0.22, 1);
 }
 
-.middleman:hover .capture img {
-  transform: scale(1.03);
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .capture img {
+    transition: transform 0.65s var(--ease-out-quint);
+  }
+  .middleman:hover .capture img {
+    transform: scale(1.025);
+  }
 }
 
 .capture figcaption {
