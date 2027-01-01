@@ -18,9 +18,17 @@ export default function WorkStrip() {
   return (
     <div className={styles.strip} data-paused={paused}>
       <div className={styles.label}>
-        <span className={styles.labelText}>
-          <span>On my workbench · </span>
-          <span className={styles.pauseHint}>
+        <div className={styles.labelText}>
+          <span>On my workbench</span>
+          <span className={styles.labelSep} aria-hidden="true">
+            ·
+          </span>
+          <button
+            type="button"
+            className={styles.pauseHint}
+            onClick={() => setPaused((current) => !current)}
+            aria-pressed={paused}
+          >
             <span className={styles.stateIcon} aria-hidden="true">
               <svg
                 className={styles.iconPause}
@@ -42,9 +50,9 @@ export default function WorkStrip() {
                 <path d="M3 1.75L10.25 6L3 10.25V1.75Z" />
               </svg>
             </span>
-            <span>{paused ? "Paused" : "Click strip to pause"}</span>
-          </span>
-        </span>
+            <span>{paused ? "Paused · Resume strip" : "Pause strip"}</span>
+          </button>
+        </div>
         <a href="#build-log" className={styles.wrappedEntry}>
           <span>2026 Wrapped · Build Log</span>
           <span className="link-arrow" data-dir="down" aria-hidden="true">
@@ -52,29 +60,26 @@ export default function WorkStrip() {
           </span>
         </a>
       </div>
-      <button
-        type="button"
+      <div
         className={styles.window}
         onClick={() => setPaused((current) => !current)}
-        aria-label={paused ? "Resume workbench project strip" : "Pause workbench project strip"}
-        aria-pressed={paused}
       >
-        <span className={styles.track}>
+        <div className={styles.track}>
           {[0, 1].map((copy) => (
-            <span className={styles.group} key={copy} aria-hidden={copy === 1 ? true : undefined}>
+            <div className={styles.group} key={copy} aria-hidden={copy === 1 ? true : undefined}>
               {projects.map((project) => (
-                <span className={styles.tile} key={project.name}>
+                <div className={styles.tile} key={project.name}>
                   <span className={styles.dot} data-tone={project.tone} aria-hidden="true" />
                   <span className={styles.tileText}>
                     <strong>{project.name}</strong>
                     <small>{project.detail}</small>
                   </span>
-                </span>
+                </div>
               ))}
-            </span>
+            </div>
           ))}
-        </span>
-      </button>
+        </div>
+      </div>
     </div>
   );
 }

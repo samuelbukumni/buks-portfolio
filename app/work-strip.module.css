@@ -25,11 +25,27 @@
   letter-spacing: 0.02em;
 }
 
+.labelSep {
+  color: var(--muted);
+}
+
 .pauseHint {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+  min-height: 44px;
+  padding: 0 0.45rem;
+  margin: -0.4rem 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
   color: var(--muted);
+  transition: color var(--transition), background-color var(--transition);
+}
+
+.pauseHint:hover {
+  color: var(--ink);
+  background: rgba(30, 33, 30, 0.06);
 }
 
 .stateIcon {
@@ -245,6 +261,7 @@
   .tile {
     width: 100%;
   }
+  .labelSep,
   .pauseHint {
     display: none;
   }

@@ -30,6 +30,7 @@ export default function HeroPortrait() {
             height={1536}
             sizes="(max-width:740px) 78vw, 440px"
             priority
+            fetchPriority="high"
             className={styles.portraitPrimary}
           />
           <Image
@@ -39,6 +40,7 @@ export default function HeroPortrait() {
             height={1024}
             sizes="(max-width:740px) 78vw, 440px"
             loading="lazy"
+            fetchPriority="low"
             className={styles.portraitAlternate}
           />
         </figure>

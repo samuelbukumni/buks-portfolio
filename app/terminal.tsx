@@ -135,9 +135,12 @@ export default function Terminal() {
             spellCheck={false}
             placeholder="Type help…"
             onKeyDown={(e) => {
-              if (e.key === "Tab") {
-                e.preventDefault();
-                key("tab");
+              if (e.key === "Tab" && !e.shiftKey && input.trim().length > 0) {
+                const match = complete(shell.current!, input);
+                if (match.matches.length > 0) {
+                  e.preventDefault();
+                  key("tab");
+                }
               } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
                 e.preventDefault();
                 key(e.key === "ArrowUp" ? "up" : "down");
@@ -178,10 +181,10 @@ export default function Terminal() {
                   : label === "↓"
                     ? "Next command"
                     : label === "Tab"
-                      ? "Autocomplete"
+                      ? "Tab: Autocomplete"
                       : label === "Ctrl+C"
-                        ? "Cancel input"
-                        : "Clear output"
+                        ? "Ctrl+C: Cancel input"
+                        : "Ctrl+L: Clear output"
               }
             >
               {label}

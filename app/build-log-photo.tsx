@@ -44,16 +44,15 @@ export function SignaturePhotoGallery({
               event.stopPropagation();
               onOpenPhoto(photo);
             }}
-            aria-label={`Inspect photo: ${photo.cursiveNote}`}
           >
             <span className={styles.frameCornerTL} aria-hidden="true" />
             <span className={styles.frameCornerTR} aria-hidden="true" />
             <span className={styles.frameCornerBL} aria-hidden="true" />
             <span className={styles.frameCornerBR} aria-hidden="true" />
 
-            <div className={styles.signatureHeader}>
+            <div className={styles.signatureHeader} aria-hidden="true">
               <span className={styles.signatureStamp}>
-                <i className={styles.signatureDot} aria-hidden="true" />
+                <i className={styles.signatureDot} />
                 {photo.stamp}
               </span>
               <span className={styles.signatureIndex}>0{idx + 1}</span>
@@ -78,9 +77,10 @@ export function SignaturePhotoGallery({
               />
             </div>
 
-            <figcaption className={styles.signatureCaption}>
+            <span className={styles.signatureCaption}>
               <span className={styles.cursiveLine}>{photo.cursiveNote}</span>
-            </figcaption>
+              <span className="sr-only"> — enlarge photo</span>
+            </span>
           </button>
         </figure>
       ))}
@@ -96,6 +96,7 @@ export function SignaturePhotoLightbox({
   onClose: () => void;
 }) {
   const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!photo) return;
@@ -105,7 +106,27 @@ export function SignaturePhotoLightbox({
     closeBtnRef.current?.focus();
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape") {
+        onClose();
+        return;
+      }
+      if (event.key === "Tab" && frameRef.current) {
+        const focusable = Array.from(
+          frameRef.current.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          ),
+        );
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
@@ -126,6 +147,7 @@ export function SignaturePhotoLightbox({
       onClick={onClose}
     >
       <div
+        ref={frameRef}
         className={styles.lightboxFrame}
         onClick={(event) => event.stopPropagation()}
       >

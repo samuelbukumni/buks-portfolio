@@ -1907,6 +1907,11 @@
   color: #f4f4ec;
 }
 
+.lessonsBand :focus-visible,
+.closingBand :focus-visible {
+  outline-color: #68ee86;
+}
+
 .closingLinks a:hover {
   border-color: #68ee86;
   color: #68ee86;
@@ -2591,6 +2596,11 @@
   color: #ffb191;
   background: rgba(233, 83, 28, 0.1);
   text-decoration: none;
+}
+
+.certSecondaryLink:focus-visible {
+  outline: 2px solid #f4f2ea;
+  outline-offset: 3px;
 }
 
 /* Certificate Modal */

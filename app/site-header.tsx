@@ -8,7 +8,7 @@ export default function SiteHeader() {
         <Link className={styles.signature} href="/" aria-label="bukssamuel, home">
           bukssamuel
         </Link>
-        <nav className={styles.nav} aria-label="Primary navigation">
+        <nav className={styles.nav} aria-label="Primary">
           <Link href="/#work">Work</Link>
           <Link href="/#story">Story</Link>
           <Link href="/#build-log">Wrapped</Link>

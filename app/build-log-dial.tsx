@@ -101,6 +101,7 @@ export function BuildLogDial({
                   type="button"
                   className={styles.medallion}
                   data-active={selected}
+                  aria-pressed={lockedTool?.name === tool.name}
                   aria-label={`${tool.name}: ${tool.role}`}
                   onMouseEnter={() => setHoveredTool(tool)}
                   onFocus={() => setHoveredTool(tool)}
@@ -139,6 +140,7 @@ export function BuildLogDial({
                   type="button"
                   className={`${styles.medallion} ${styles.medallionInner}`}
                   data-active={selected}
+                  aria-pressed={lockedTool?.name === tool.name}
                   aria-label={`${tool.name}: ${tool.role}`}
                   onMouseEnter={() => setHoveredTool(tool)}
                   onFocus={() => setHoveredTool(tool)}
