@@ -156,6 +156,7 @@ export default function BuildLog() {
   const [activePhoto, setActivePhoto] = useState<FramedPhoto | null>(null);
   const [activeCertificate, setActiveCertificate] = useState<ExplorationItem | null>(null);
   const certCloseRef = useRef<HTMLButtonElement>(null);
+  const certFrameRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!activeCertificate) return;
@@ -166,7 +167,27 @@ export default function BuildLog() {
     certCloseRef.current?.focus();
 
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
-      if (event.key === "Escape") setActiveCertificate(null);
+      if (event.key === "Escape") {
+        setActiveCertificate(null);
+        return;
+      }
+      if (event.key === "Tab" && certFrameRef.current) {
+        const focusable = Array.from(
+          certFrameRef.current.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          ),
+        );
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
@@ -432,7 +453,7 @@ export default function BuildLog() {
           <div className={styles.openingCopy}>
             <p className={styles.openingKicker}>Build Log · 2026 Wrapped</p>
             <h2 id="build-log-title" className={styles.openingTitle}>
-              <span className={styles.openingYear}>2026:</span>
+              <span className={styles.openingYear}>2026:</span>{" "}
               The Year of Building.
             </h2>
             <p className={styles.openingStatement}>
@@ -512,17 +533,27 @@ export default function BuildLog() {
                 id={`month-tab-${pulse.id}`}
                 type="button"
                 role="tab"
+                tabIndex={pulse.id === activeMonth.id ? 0 : -1}
                 aria-selected={pulse.id === activeMonth.id}
                 aria-controls={`month-panel-${pulse.id}`}
                 data-selected={pulse.id === activeMonth.id}
                 className={styles.monthTab}
                 onClick={() => setSelectedMonthId(pulse.id)}
                 onKeyDown={(event) => {
-                  if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+                  if (
+                    event.key === "ArrowRight" ||
+                    event.key === "ArrowLeft" ||
+                    event.key === "Home" ||
+                    event.key === "End"
+                  ) {
                     event.preventDefault();
                     const nextIdx =
-                      (idx + (event.key === "ArrowRight" ? 1 : -1) + MONTH_PULSES.length) %
-                      MONTH_PULSES.length;
+                      event.key === "Home"
+                        ? 0
+                        : event.key === "End"
+                          ? MONTH_PULSES.length - 1
+                          : (idx + (event.key === "ArrowRight" ? 1 : -1) + MONTH_PULSES.length) %
+                            MONTH_PULSES.length;
                     const nextPulse = MONTH_PULSES[nextIdx];
                     setSelectedMonthId(nextPulse.id);
                     document.getElementById(`month-tab-${nextPulse.id}`)?.focus();
@@ -698,6 +729,9 @@ export default function BuildLog() {
                     onClick={() => {
                       if (!isActive) scrollToCard(idx);
                     }}
+                    onFocus={() => {
+                      if (!isActive) scrollToCard(idx);
+                    }}
                   >
                     <CardVisualStage
                       entry={entry}
@@ -729,11 +763,14 @@ export default function BuildLog() {
                       {entry.evidenceTable?.length ? (
                         <div className={styles.evidenceTableWrap}>
                           <table className={styles.evidenceTable}>
+                            <caption className="sr-only">
+                              {entry.title} forensic evidence
+                            </caption>
                             <thead>
                               <tr>
-                                <th>Layer</th>
-                                <th>Command / Artifact</th>
-                                <th>Verdict</th>
+                                <th scope="col">Layer</th>
+                                <th scope="col">Command / Artifact</th>
+                                <th scope="col">Verdict</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -826,18 +863,17 @@ export default function BuildLog() {
             </div>
 
             {/* Interactive Date Scrubber Strip */}
-            <div className={styles.scrubber} role="tablist" aria-label="Jump to milestone">
+            <div className={styles.scrubber} role="group" aria-label="Jump to milestone">
               {filteredTimeline.map((entry, idx) => (
                 <button
                   key={entry.id}
                   type="button"
-                  role="tab"
-                  aria-selected={idx === activeCardIndex}
+                  aria-current={idx === activeCardIndex ? "step" : undefined}
                   data-active={idx === activeCardIndex}
                   className={styles.scrubberTick}
                   onClick={() => scrollToCard(idx)}
                 >
-                  <span className={styles.scrubberDot} data-status={entry.status} />
+                  <span className={styles.scrubberDot} data-status={entry.status} aria-hidden="true" />
                   <span className={styles.scrubberDate}>{entry.displayDate}</span>
                 </button>
               ))}
@@ -882,11 +918,14 @@ export default function BuildLog() {
                     {entry.evidenceTable?.length ? (
                       <div className={styles.evidenceTableWrap}>
                         <table className={styles.evidenceTable}>
+                          <caption className="sr-only">
+                            {entry.title} forensic evidence
+                          </caption>
                           <thead>
                             <tr>
-                              <th>Layer</th>
-                              <th>Command / Artifact</th>
-                              <th>Verdict</th>
+                              <th scope="col">Layer</th>
+                              <th scope="col">Command / Artifact</th>
+                              <th scope="col">Verdict</th>
                             </tr>
                           </thead>
                           <tbody>
@@ -1164,6 +1203,7 @@ export default function BuildLog() {
         className={styles.floatingDock}
         data-visible={dockVisible}
         aria-hidden={!dockVisible}
+        inert={!dockVisible}
       >
         <div className={styles.dockPill}>
           <button
@@ -1179,13 +1219,14 @@ export default function BuildLog() {
             </span>
           </button>
 
-          <nav ref={dockNavRef} className={styles.dockNav} aria-label="2026 Wrapped chapter navigation">
+          <nav ref={dockNavRef} className={styles.dockNav} aria-label="2026 Wrapped chapters">
             {WRAPPED_CHAPTERS.map((chapter) => (
               <button
                 key={chapter.id}
                 type="button"
                 className={styles.dockItem}
                 data-active={activeChapter === chapter.id}
+                aria-current={activeChapter === chapter.id ? "location" : undefined}
                 tabIndex={dockVisible ? 0 : -1}
                 onClick={() => scrollToChapter(chapter.id)}
               >
@@ -1221,6 +1262,7 @@ export default function BuildLog() {
           onClick={() => setActiveCertificate(null)}
         >
           <div
+            ref={certFrameRef}
             className={styles.certModalFrame}
             onClick={(event) => event.stopPropagation()}
           >

@@ -237,6 +237,10 @@ img {
   align-items: center;
 }
 
+.site-footer a:focus-visible {
+  outline-color: #68ee86;
+}
+
 .not-found {
   max-width: 1280px;
   margin: auto;
